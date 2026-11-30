@@ -26,6 +26,8 @@ from probe.atlas.status import DEFAULT_HOURS, STAGES, overall_fraction
 
 REFRESH_S = 2.0
 STALE_S = 60      # the run rewrites status.json every 15 s during Claude calls and pauses (llm.HEARTBEAT_S)
+PHASES = 3        # steps per neuron in a layer's counter (pilot.PHASES; not imported, it pulls in numpy and the LLM code)
+RATE_WINDOW_S = 3600
 AC_SHARES = {"blind_maximum": "76%", "near_miss": "11%", "distant": "~1%"}   # AC's figures
 FULL, EMPTY = "█", "░"
 
@@ -55,6 +57,76 @@ def _dur(s: float) -> str:
 
 def _pct(x) -> str:
     return f"{_num(x) * 100:.0f}%"
+
+
+class WrittenTests:
+    """Test-writing progress of a running layer, read from its batch files.
+
+    status.json's layer counter stands still while a layer's tests are written, so the viewer counts
+    the neurons in `layers/<prompt_version>/L<n>/tests/batch_*.json` itself. Batch files are written
+    atomically and never rewritten, so each one is read once (and again only if its mtime changes).
+    Neurons whose explanation failed are never tested, so they come off the total.
+    """
+
+    def __init__(self, root: Path, prompt_version: str):
+        self.dir = Path(root) / "layers" / prompt_version
+        self._cache: dict[Path, tuple[float, list[dict]]] = {}
+
+    def _rows(self, path: Path) -> tuple[float, list[dict]] | None:
+        try:
+            mtime = path.stat().st_mtime
+        except OSError:
+            return None
+        hit = self._cache.get(path)
+        if hit is not None and hit[0] == mtime:
+            return hit
+        try:
+            data = json.loads(path.read_text())
+        except (OSError, ValueError):
+            return None
+        rows = [r for r in data if isinstance(r, dict) and "nid" in r] if isinstance(data, list) else []
+        self._cache[path] = (mtime, rows)
+        return mtime, rows
+
+    def _scan(self, folder: Path) -> list[tuple[float, list[dict]]]:
+        try:
+            paths = sorted(folder.glob("batch_*.json"))
+        except OSError:
+            return []
+        return [x for x in map(self._rows, paths) if x is not None]
+
+    def summary(self, layer, live: int, now: float) -> dict | None:
+        """Counts for one layer, or None before its test step has begun."""
+        tests = self.dir / f"L{layer}" / "tests"
+        if not tests.is_dir():
+            return None
+        failed_explain = {r["nid"] for _, rows in self._scan(self.dir / f"L{layer}" / "explain")
+                          for r in rows if "failed" in r}
+        seen: dict = {}
+        recent: set = set()
+        for mtime, rows in self._scan(tests):
+            for r in rows:
+                seen[r["nid"]] = r
+                if now - mtime <= RATE_WINDOW_S:
+                    recent.add(r["nid"])
+        total = max(int(live) - len(failed_explain), 0)
+        return {"tested": len(seen), "total": total, "per_hour": len(recent) * 3600 / RATE_WINDOW_S,
+                "fallback": sum("test_model" in r for r in seen.values()),
+                "failed": sum("failed" in r for r in seen.values())}
+
+
+def tests_line(t: dict) -> Text:
+    """The line shown under a layer during its test step."""
+    tested, total, rate = int(_num(t.get("tested"))), int(_num(t.get("total"))), _num(t.get("per_hour"))
+    frac = tested / total if total > 0 else 0.0
+    line = Text(f"     tests {tested}/{total} ({frac * 100:.0f}%)", style="bright_cyan")
+    if total and tested >= total:
+        line.append("  done, scoring next")
+    else:
+        line.append(f"  {rate:.0f}/h" if rate > 0 else "  -/h")
+        line.append(f"  ~{_dur((total - tested) / rate * 3600)} left" if rate > 0 else "  ? left")
+    line.append(f"  haiku {_num(t.get('fallback')):.0f}  failed {_num(t.get('failed')):.0f}", style="dim")
+    return line
 
 
 def load_status(path: Path) -> dict | None:
@@ -163,8 +235,9 @@ def _layer_cells(width: int) -> int:
     return min(_layers_width(width) - ROW_OVERHEAD, FULL_CELLS)
 
 
-def _layers_panel(status: dict, width: int) -> Panel:
+def _layers_panel(status: dict, width: int, tests: dict | None = None) -> Panel:
     layers = _dict(status.get("layers"))
+    tests = _dict(tests)
 
     def key(k):
         return (0, int(k)) if str(k).isdigit() else (1, str(k))
@@ -181,6 +254,8 @@ def _layers_panel(status: dict, width: int) -> Panel:
         if score is not None and math.isfinite(_num(score, math.nan)):
             t.append(f" {score:.2f}")
         rows.append(t)
+        if L.get("state") == "running" and isinstance(tests.get(str(k)), dict):
+            rows.append(tests_line(tests[str(k)]))
     body = Group(*rows) if rows else Text("no layers yet", style="dim")
     title = "Layers"
     if cells < FULL_CELLS and biggest > 0:
@@ -296,9 +371,21 @@ def _banner(status: dict, now: float, state: str) -> str:
 
 
 # ---- layout -----------------------------------------------------------------
-def render(status: dict | None, now: float, width: int) -> Layout:
+def running_tests(status: dict | None, counter: WrittenTests, now: float) -> dict:
+    """{layer: test counts} for each running layer whose test step has begun."""
+    out = {}
+    for k, L in _dict(_dict(status).get("layers")).items():
+        L = _dict(L)
+        if L.get("state") == "running":
+            t = counter.summary(k, int(_num(L.get("total")) // PHASES), now)
+            if t is not None:
+                out[str(k)] = t
+    return out
+
+
+def render(status: dict | None, now: float, width: int, tests: dict | None = None) -> Layout:
     """The whole screen. Everything above the bottom bar shares the height by ratio; the bar has a fixed
-    one-line slot, so it survives short terminals."""
+    one-line slot, so it survives short terminals. `tests` adds a test-progress line under running layers."""
     root = Layout()
     if not isinstance(status, dict):
         root.split_column(Layout(Panel(Text("Waiting for the pipeline to write status.json ..."),
@@ -310,7 +397,7 @@ def render(status: dict | None, now: float, width: int) -> Layout:
     stages = Panel(_stage_table(status), title="Pipeline" + (f"  [bold red]{banner}[/]" if banner else ""),
                    border_style="red" if banner else "cyan")
     middle = Layout(name="middle", ratio=4)
-    middle.split_row(Layout(_layers_panel(status, width), size=_layers_width(width)),
+    middle.split_row(Layout(_layers_panel(status, width, tests), size=_layers_width(width)),
                      Layout(_right_panel(status, now, state)))
     root.split_column(Layout(stages, name="stages", ratio=4, minimum_size=1),
                       middle,
@@ -321,12 +408,14 @@ def render(status: dict | None, now: float, width: int) -> Layout:
 
 def main() -> None:
     path = Path(sys.argv[1]) if len(sys.argv) > 1 else Config().root / "status.json"
+    counter = WrittenTests(path.parent, Config().prompt_version)
     try:
         with Live(refresh_per_second=4, screen=True) as live:
             while True:
                 width = live.console.size.width
                 try:
-                    view = render(load_status(path), time.time(), width)
+                    status, now = load_status(path), time.time()
+                    view = render(status, now, width, running_tests(status, counter, now))
                 except Exception as e:      # never let odd input kill a days-long viewer
                     view = Layout(Text(f"viewer error (will retry): {e!r}", style="red"))
                 live.update(view)

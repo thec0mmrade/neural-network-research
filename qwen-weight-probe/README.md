@@ -13,7 +13,7 @@ This project analyzes the weights of Qwen3.5-0.8B and the "Sparks of Weight-Spac
 - Pilot v2 passed: blind maximum 66.5%, against AC's 76%. The report is in `results/07_atlas/pilot/v2/report.md`.
 - **Layer 15 is done:** 3,187 neurons, blind maximum 66.8%, near miss 5.2%, distant 0.2% (AC: 76 / 11 / ~1). Layer 19 is running.
 - **Cost:** about 10,000 neurons per week of Max allowance, so the whole run (22,634 neurons) takes about 2–2.5 weeks of it. Scoring runs on the GPU and is free. The earlier 7–10 week estimate predates the refusal fix R39.
-- The progress counter counts 3 steps per neuron (explain, test, score), and it doesn't move during a layer's test step.
+- The progress counter counts 3 steps per neuron (explain, test, score), and it doesn't move during a layer's test step. The viewer shows that step on its own line under the layer instead (`tests 830/3255  195/h  ~12h left  haiku 3  failed 0`), counted from the layer's test files.
 
 ### Easiest: ask Claude Code
 

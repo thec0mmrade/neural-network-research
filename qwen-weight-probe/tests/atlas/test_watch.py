@@ -206,3 +206,69 @@ def test_longest_layer_row_stays_on_one_line(width, state):
     rows = [l for l in out.splitlines() if "3584/3584" in l]
     assert len(rows) == 2 and all("0.70" in l for l in rows)
     assert sum(l.count("L1") for l in out.splitlines()) == 2
+
+
+# ---- test-step progress (counted from the layer's batch files) -------------
+def _batches(folder, rows_per_file, mtime=None):
+    import os
+    folder.mkdir(parents=True, exist_ok=True)
+    for rows in rows_per_file:
+        p = folder / f"batch_{rows[0]['nid']}_{len(rows)}.json"
+        p.write_text(json.dumps(rows))
+        if mtime is not None:
+            os.utime(p, (mtime, mtime))
+
+
+def test_written_tests_counts_neurons_fallbacks_and_failures(tmp_path):
+    from probe.atlas_watch import WrittenTests
+    layer = tmp_path / "layers" / "v2" / "L19"
+    _batches(layer / "explain", [[{"nid": 1, "failed": "empty explanation"}], [{"nid": 2, "pos": {}}]])
+    _batches(layer / "tests", [[{"nid": n, "pole": 1} for n in range(10, 15)],
+                               [{"nid": 15, "pole": 1, "test_model": "claude-haiku-5-5"}],
+                               [{"nid": 16, "pole": 1, "failed": "refused"}]], mtime=1000.0)
+    t = WrittenTests(tmp_path, "v2").summary("19", live=20, now=1000.0 + 60)
+    assert t == {"tested": 7, "total": 19, "per_hour": 7.0, "fallback": 1, "failed": 1}
+    # files older than the rate window still count as tested, just not toward the rate
+    assert WrittenTests(tmp_path, "v2").summary("19", live=20, now=1000.0 + 7200)["per_hour"] == 0
+
+
+def test_written_tests_is_none_before_the_test_step_and_survives_bad_files(tmp_path):
+    from probe.atlas_watch import WrittenTests
+    w = WrittenTests(tmp_path, "v2")
+    assert w.summary("19", live=20, now=0) is None
+    tests = tmp_path / "layers" / "v2" / "L19" / "tests"
+    tests.mkdir(parents=True)
+    (tests / "batch_1_5.json").write_text("{not json")
+    (tests / "batch_2_5.json").write_text('{"a": 1}')
+    assert w.summary("19", live=20, now=0)["tested"] == 0
+
+
+def test_running_layer_shows_test_line_with_rate_and_eta():
+    from probe.atlas_watch import _layers_panel
+    st = {"layers": {"15": {"state": "done", "done": 3187, "total": 3187, "mean_score": 0.67},
+                     "19": {"state": "running", "done": 3258, "total": 9774, "mean_score": None}}}
+    tests = {"19": {"tested": 850, "total": 3255, "per_hour": 200.0, "fallback": 3, "failed": 0}}
+    out = show(_layers_panel(st, 120, tests), width=_layers_width(120))
+    line = next(l for l in out.splitlines() if "tests" in l)
+    assert "850/3255 (26%)" in line and "200/h" in line and "~12h 01m left" in line
+    assert "haiku 3" in line and "failed 0" in line
+    tests["19"].update(tested=3255)
+    assert "done, scoring next" in show(_layers_panel(st, 120, tests), width=_layers_width(120))
+
+
+def test_test_line_only_under_running_layers_and_render_accepts_it():
+    st = sample()
+    st["layers"]["19"]["state"] = "done"
+    tests = {"15": {"tested": 5, "total": 10, "per_hour": 0, "fallback": 0, "failed": 0},
+             "19": {"tested": 5, "total": 10, "per_hour": 0, "fallback": 0, "failed": 0}}
+    out = show(render(st, now=10, width=120, tests=tests))
+    assert out.count("tests 5/10") == 1 and "? left" in out
+
+
+def test_running_tests_reads_live_count_from_status(tmp_path):
+    from probe.atlas_watch import WrittenTests, running_tests
+    _batches(tmp_path / "layers" / "v2" / "L19" / "tests", [[{"nid": 1, "pole": 1}]], mtime=0.0)
+    st = {"layers": {"15": {"state": "done", "total": 30}, "19": {"state": "running", "total": 30}}}
+    assert running_tests(st, WrittenTests(tmp_path, "v2"), now=10) == {
+        "19": {"tested": 1, "total": 10, "per_hour": 1.0, "fallback": 0, "failed": 0}}
+    assert running_tests(None, WrittenTests(tmp_path, "v2"), now=10) == {}
