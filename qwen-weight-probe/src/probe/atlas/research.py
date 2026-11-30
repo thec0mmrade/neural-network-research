@@ -99,7 +99,7 @@ def rate_blind(cfg: Config, status, study: list[dict], control: list[dict], out:
         prompts.validate_ratings(data, ids)
         return data["ratings"]
 
-    return [{**x, **r} for x, r in zip(items, process(items, RATE_BATCH, out, work, key="id", status=status))]
+    return [{**x, **r} for x, r in zip(items, process(items, RATE_BATCH, out, work, key="id", status=status, workers=cfg.parallel))]
 
 
 def permutation_test(study: list[float], control: list[float], seed, study_layers=None, control_layers=None) -> dict:

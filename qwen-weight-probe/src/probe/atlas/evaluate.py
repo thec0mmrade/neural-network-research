@@ -57,7 +57,7 @@ def write_tests(cfg: Config, status, items: list[dict], out: Path) -> list[dict]
         return {"pole": x["pole"], **({"job": x["job"]} if "job" in x else {}),
                 **({"tested_out_of_context": True} if x.get("context") == "reasoning" else {})}
 
-    records = process(items, TEST_BATCH, Path(out), work, status=status)
+    records = process(items, TEST_BATCH, Path(out), work, status=status, workers=cfg.parallel)
     return [{**r, **known(x)} if "failed" in r else r for x, r in zip(items, records)]
 
 

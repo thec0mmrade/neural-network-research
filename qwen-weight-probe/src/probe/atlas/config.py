@@ -38,6 +38,9 @@ class Config:
     # R40: a single neuron whose tests test_model refuses is asked once more here. Kept out of prompt_parts on purpose:
     # it touches only refused neurons, so the approved pilot still describes the other 99.7%. "" turns the fallback off.
     test_fallback_model: str = "claude-haiku-5-5"
+    # R42: Claude calls in flight at once in the explain, test and rating stages (`run --parallel N`). Wall clock only:
+    # same prompts, records and files, so it is kept out of prompt_parts and the run fingerprint. GPU scoring stays serial.
+    parallel: int = 1
     prompt_version: str = "v2"     # v1's tests were all refused by Opus 5.5's safeguards (reasoning_extraction)
 
     @classmethod

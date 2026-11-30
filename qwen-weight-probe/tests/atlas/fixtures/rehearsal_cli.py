@@ -102,7 +102,7 @@ def main(argv: list[str]) -> int:
     root, command = Path(argv[0]), argv[1]
     cfg = rehearsal_config(root, *argv[2:3])
     install(cfg)
-    return cli.main([command])
+    return cli.main([command, *argv[3:]])      # extra options for the command, e.g. `--parallel 3` (R42)
 
 
 if __name__ == "__main__":

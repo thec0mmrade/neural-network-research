@@ -286,9 +286,11 @@ def _right_panel(status: dict, now: float, state: str = "live") -> Panel:
         parts.append(Text(lasted))
     else:
         t = Text("running", style="green")
-        since = _num(_dict(status.get("call")).get("since"), math.nan)
+        call = _dict(status.get("call"))
+        since, n = _num(call.get("since"), math.nan), int(_num(call.get("n"), 1))
         if math.isfinite(since):
-            t.append(f"  calling Claude since {time.strftime('%H:%M:%S', time.localtime(since))} ({_dur(now - since)})")
+            what = f"{n} Claude calls in flight, oldest since" if n > 1 else "calling Claude since"
+            t.append(f"  {what} {time.strftime('%H:%M:%S', time.localtime(since))} ({_dur(now - since)})")
         parts.append(t)
     if state == "stale" and pause:
         parts.append(Text("no heartbeat: run may have stopped", style="bold red"))

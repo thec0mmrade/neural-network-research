@@ -8,10 +8,11 @@ This project analyzes the weights of Qwen3.5-0.8B and the "Sparks of Weight-Spac
 
 ## Level 3 atlas: resuming the run
 
-**Status (2026-11-21):** the full run is going. It started on 2026-11-20 after pilot v2 was approved.
+**Status (2026-11-30):** the full run is going. It started on 2026-11-20 after pilot v2 was approved.
 - The corpus and recording stages are done.
 - Pilot v2 passed: blind maximum 66.5%, against AC's 76%. The report is in `results/07_atlas/pilot/v2/report.md`.
-- **Layer 15 is done:** 3,187 neurons, blind maximum 66.8%, near miss 5.2%, distant 0.2% (AC: 76 / 11 / ~1). Layer 19 is running.
+- **Layer 15 is done:** 3,187 neurons, blind maximum 66.8%, near miss 5.2%, distant 0.2% (AC: 76 / 11 / ~1). Layer 19 is in its test step.
+- **Since 2026-11-30 the run uses `--parallel 3`** (three Claude calls at once, R42). Relaunch with the same flag to keep that speed; leaving it out falls back to one call at a time with the same results.
 - **Cost:** about 10,000 neurons per week of Max allowance, so the whole run (22,634 neurons) takes about 2–2.5 weeks of it. Scoring runs on the GPU and is free. The earlier 7–10 week estimate predates the refusal fix R39.
 - The progress counter counts 3 steps per neuron (explain, test, score), and it doesn't move during a layer's test step. The viewer shows that step on its own line under the layer instead (`tests 830/3255  195/h  ~12h left  haiku 3  failed 0`), counted from the layer's test files.
 
@@ -34,6 +35,8 @@ env -u ANTHROPIC_API_KEY -u ANTHROPIC_AUTH_TOKEN setsid -f nohup nix-shell --run
 # 3. Watch progress (optional; safe to close at any time)
 nix-shell --run 'python -m probe.atlas_watch'
 ```
+
+**Faster option:** add `--parallel N` (1–4) right after `probe.atlas run` in step 2, for example `... python -m probe.atlas run --parallel 3' > atlas_run.log ...`. Up to N Claude calls then run at once in the explain and test steps, so a layer finishes up to N× sooner, with the same outputs. The 5-hour usage window fills N× sooner, so expect more pauses; the weekly allowance per neuron doesn't change. Scoring stays one at a time. You can switch N at any restart.
 
 Before step 2, check that `claude auth status` shows the Max login. Step 2 removes any API keys from the environment, so the run can't fall back to paid API billing.
 

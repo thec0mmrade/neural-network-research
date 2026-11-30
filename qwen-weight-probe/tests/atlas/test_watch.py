@@ -272,3 +272,10 @@ def test_running_tests_reads_live_count_from_status(tmp_path):
     assert running_tests(st, WrittenTests(tmp_path, "v2"), now=10) == {
         "19": {"tested": 1, "total": 10, "per_hour": 1.0, "fallback": 0, "failed": 0}}
     assert running_tests(None, WrittenTests(tmp_path, "v2"), now=10) == {}
+
+
+def test_right_panel_counts_calls_in_flight():
+    s = sample(call={"since": 5.0, "n": 3})
+    assert "3 Claude calls in flight" in show(render(s, now=10, width=160), width=160)
+    s = sample(call={"since": 5.0})           # status.json from before --parallel
+    assert "calling Claude since" in show(render(s, now=10, width=160), width=160)

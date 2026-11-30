@@ -115,6 +115,33 @@ def _kill_group(pid: int) -> None:
         pass
 
 
+# claude processes in flight. SIGTERM's SystemExit reaches only the main thread, so with --parallel the worker
+# threads' claude children (each in its own session) would be orphaned; batches.process kills them through here (R42).
+_INFLIGHT: set[int] = set()
+_INFLIGHT_LOCK = threading.Lock()
+_STOP = threading.Event()      # set by stop_inflight: every call_with_wait in this process gives up
+
+
+def stop_inflight() -> int:
+    """Stop all Claude work in this process: no new call or wait starts, and every claude process group still
+    in flight is killed. Returns how many were killed. `clear_stop` re-arms (batches.process does, on entry)."""
+    _STOP.set()
+    with _INFLIGHT_LOCK:
+        pids = list(_INFLIGHT)
+    for pid in pids:
+        _kill_group(pid)
+    return len(pids)
+
+
+def clear_stop() -> None:
+    _STOP.clear()
+
+
+def _check_stop() -> None:
+    if _STOP.is_set():
+        raise RunStopped("the run is stopping")
+
+
 def _limit_message(text: str) -> str | None:
     """The matched usage-limit text, or None (context/prompt-length errors are not limits)."""
     if NOT_LIMIT_RE.search(text):
@@ -127,6 +154,8 @@ def _run(argv, prompt, cwd, timeout_s):
     proc = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                             stderr=subprocess.PIPE, text=True, cwd=cwd,
                             env=child_env(os.environ), start_new_session=True)
+    with _INFLIGHT_LOCK:
+        _INFLIGHT.add(proc.pid)
     try:
         out, err = proc.communicate(prompt, timeout=timeout_s)
     except subprocess.TimeoutExpired:
@@ -137,6 +166,9 @@ def _run(argv, prompt, cwd, timeout_s):
         _kill_group(proc.pid)
         proc.wait()          # reap the child: no zombie
         raise
+    finally:
+        with _INFLIGHT_LOCK:
+            _INFLIGHT.discard(proc.pid)
     return proc.returncode, out, err
 
 
@@ -271,7 +303,7 @@ def _stop(status, message: str, cause: BaseException) -> RunStopped:
 
 
 def call_with_wait(cfg, status, system: str, prompt: str, schema: dict,
-                   sleep=time.sleep, clock=time.time, model: str | None = None) -> LLMResult:
+                   sleep=None, clock=time.time, model: str | None = None) -> LLMResult:
     """The same call, retried until it answers.
 
     Usage limits: wait for the reset; weekly limits can last days, but one call limited for more than 8 days stops
@@ -286,9 +318,14 @@ def call_with_wait(cfg, status, system: str, prompt: str, schema: dict,
 
     def wait(seconds):
         with _heartbeat(status):
-            sleep(seconds)
+            if sleep is None:
+                _STOP.wait(seconds)      # a real wait: a stop ends it at once (R42)
+            else:
+                sleep(seconds)
+        _check_stop()
 
     while True:
+        _check_stop()
         try:
             status.calling(clock())
             try:
@@ -297,6 +334,7 @@ def call_with_wait(cfg, status, system: str, prompt: str, schema: dict,
             finally:
                 status.calling(None)
         except LimitReached as e:
+            _check_stop()
             now = clock()
             outage_since, outage_tries = None, 0      # the service answered
             limited_since = now if limited_since is None else limited_since
@@ -311,6 +349,7 @@ def call_with_wait(cfg, status, system: str, prompt: str, schema: dict,
             wait(resume - now)
             continue
         except TransientFailure as e:
+            _check_stop()
             now = clock()
             outage_since = now if outage_since is None else outage_since
             if now - outage_since >= OUTAGE_MAX_S:
@@ -324,6 +363,7 @@ def call_with_wait(cfg, status, system: str, prompt: str, schema: dict,
             wait(pause)
             continue
         except (LLMFailed, Refused) as e:
+            _check_stop()
             if paused:
                 status.resumed()
                 paused = False

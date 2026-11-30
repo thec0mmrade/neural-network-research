@@ -841,3 +841,16 @@ def test_end_to_end_through_the_fake_claude_binary(fake_cfg, tok, tmp_path):
     assert [r["idx"] for r in out] == [0, 1, 2] and all(r["positive"]["job"] == "one job" for r in out)
     logged = [json.loads(l) for l in next(tmp_path.glob("fake_state_*")).read_text().splitlines()]
     assert len(logged) == 1 and "n03" in logged[0]
+
+
+def test_explain_neurons_in_parallel_matches_serial(tiny_cfg, tok, tmp_path, replies):
+    """--parallel (R42): one neuron per call on 3 threads gives the same records and the same count."""
+    from dataclasses import replace
+    setup_three(tiny_cfg, tok)
+    one = replace(tiny_cfg, explain_batch=1)
+    serial = explain_neurons(one, status_for(one), 15, [0, 1, 2], tmp_path / "serial")
+    status = status_for(one)
+    parallel = explain_neurons(replace(one, parallel=3), status, 15, [0, 1, 2], tmp_path / "parallel")
+    assert parallel == serial
+    status.flush()
+    assert json.loads(status.path.read_text())["layers"]["15"]["done"] == 3

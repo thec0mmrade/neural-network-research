@@ -50,6 +50,7 @@ class TinyWorkspace:
     def __init__(self, base: Path):
         self.base = base
         self.fake_modes: dict[str, str] = {}
+        self.run_args: dict[str, list[str]] = {}     # extra options for `run`, e.g. ["--parallel", "3"]
 
     def root(self, name: str) -> Path:
         folder = self.base / name
@@ -60,7 +61,8 @@ class TinyWorkspace:
         return folder / "atlas"
 
     def _argv(self, name: str, command: str) -> list[str]:
-        return [sys.executable, str(DRIVER), str(self.root(name)), command, self.fake_modes.get(name, "atlas")]
+        extra = self.run_args.get(name, []) if command == "run" else []
+        return [sys.executable, str(DRIVER), str(self.root(name)), command, self.fake_modes.get(name, "atlas"), *extra]
 
     def cli(self, name: str, command: str) -> subprocess.CompletedProcess:
         done = subprocess.run(self._argv(name, command), cwd=PROJECT, capture_output=True, text=True, timeout=STAGE_TIMEOUT_S)
@@ -251,6 +253,14 @@ def test_sigkill_in_each_stage_matches_clean_run(stage, tiny_workspace, clean):
     resumed = tiny_workspace.run_to_completion(name)
     assert resumed.returncode == 0
     assert_same_atlas(clean.root, resumed.root, rtol=1e-3)
+
+
+@pytest.mark.gpu
+def test_parallel_run_matches_clean_run(tiny_workspace, clean):
+    """R42: `run --parallel 3` builds the same atlas as the serial clean run."""
+    tiny_workspace.run_args["parallel"] = ["--parallel", "3"]
+    finished = tiny_workspace.run_to_completion("parallel")
+    assert_same_atlas(clean.root, finished.root, rtol=1e-3)
 
 
 @pytest.mark.gpu

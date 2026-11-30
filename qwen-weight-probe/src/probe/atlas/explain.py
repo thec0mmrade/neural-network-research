@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import bisect
 import math
+import threading
 from functools import lru_cache
 from pathlib import Path
 from typing import Sequence
@@ -137,12 +138,14 @@ def explain_neurons(cfg: Config, status, layer: int, idxs: Sequence[int], out: P
     items = [{"nid": neuron_id(cfg, layer, int(i)), "idx": int(i)} for i in idxs]
     done = _stored_count(out, {x["nid"] for x in items})
     status.layer(layer, "running", done, len(items), None)
+    lock = threading.Lock()      # --parallel (R42): guards `done` and the tokenizer (HF fast tokenizers are not thread-safe)
 
     def work(chunk: list[dict]) -> list[dict]:
         nonlocal done
-        recs = [neuron_record(cfg, layer, x["idx"]) for x in chunk]
         ids = [f"n{n:02d}" for n in range(1, len(chunk) + 1)]
-        prompt = prompts.explain_prompt([(i, prompts.render_neuron(r, tok, cfg)) for i, r in zip(ids, recs)])
+        with lock:
+            recs = [neuron_record(cfg, layer, x["idx"]) for x in chunk]
+            prompt = prompts.explain_prompt([(i, prompts.render_neuron(r, tok, cfg)) for i, r in zip(ids, recs)])
         data = call_with_wait(cfg, status, prompts.EXPLAIN_SYSTEM, prompt, prompts.explain_schema(ids)).data
         if set(data) != set(ids):
             raise LLMFailed("response ids differ from the ids sent")
@@ -153,11 +156,12 @@ def explain_neurons(cfg: Config, status, layer: int, idxs: Sequence[int], out: P
             records.append({"nid": rec["nid"], "layer": layer, "idx": rec["idx"],
                             "positive": _checked_pole(data[i].get("positive")),
                             "negative": _checked_pole(data[i].get("negative"))})
-        done += len(chunk)
-        status.layer(layer, "running", done, len(items), None)
-        status.latest(_latest(recs[-1], records[-1], tok, cfg))
+        with lock:
+            done += len(chunk)
+            status.layer(layer, "running", done, len(items), None)
+            status.latest(_latest(recs[-1], records[-1], tok, cfg))
         return records
 
-    results = process(items, cfg.explain_batch, out, work, status=status)
+    results = process(items, cfg.explain_batch, out, work, status=status, workers=cfg.parallel)
     status.layer(layer, "running", len(items), len(items), None)
     return results

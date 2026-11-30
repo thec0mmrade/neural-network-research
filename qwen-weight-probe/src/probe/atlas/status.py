@@ -1,7 +1,9 @@
 """status.json writer and overall-progress estimate. No torch: the viewer imports this on CPU."""
 from __future__ import annotations
 
+import functools
 import os
+import threading
 import time
 from pathlib import Path
 
@@ -12,6 +14,15 @@ DEFAULT_HOURS = {"corpus": 1, "thinking": 7, "assemble": 0.2, "record": 10,
                  "pilot": 3, "layers": 150, "research": 3, "report": 0.2}
 MEASURE_AFTER = 0.02     # trust the measured speed once a stage is this far along
 WRITE_INTERVAL_S = 1.0
+
+
+def _locked(method):
+    """Run `method` under the status lock: with --parallel, worker threads and heartbeats write at once (R42)."""
+    @functools.wraps(method)
+    def wrapper(self, *args, **kwargs):
+        with self._lock:
+            return method(self, *args, **kwargs)
+    return wrapper
 
 
 def overall_fraction(stages: dict[str, dict]) -> float:
@@ -50,7 +61,10 @@ class Status:
         self.latest_ = d.get("latest", {})
         self.note_ = d.get("note")
         self.pause = None            # a restarted run is not paused
-        self.call = None             # {"since": t} while a Claude call is in flight
+        self.call = None             # {"since": earliest start, "n": calls} while Claude calls are in flight
+        self._lock = threading.RLock()
+        self._calls: dict[int, float] = {}     # thread id -> start of its call in flight
+        self._pauses: dict[int, dict] = {}     # thread id -> the pause it is waiting out
         self.pid = d.get("pid")      # the writing run's process id; None once it has exited
         self._last = now
         self._last_write = float("-inf")
@@ -67,6 +81,7 @@ class Status:
                 self.stages[self.current_stage]["active_s"] += dt
         return now
 
+    @_locked
     def _write(self, now: float, force: bool = False) -> None:
         if not force and now - self._last_write < WRITE_INTERVAL_S:
             return
@@ -79,9 +94,11 @@ class Status:
             "scores": self.scores_, "latest": self.latest_, "note": self.note_,
         })
 
+    @_locked
     def flush(self) -> None:
         self._write(self._tick(), force=True)
 
+    @_locked
     def stage(self, name: str, done: int, total: int, unit: str) -> None:
         now = self._tick()
         changed = name != self.current_stage
@@ -91,40 +108,61 @@ class Status:
                              "active_s": prev.get("active_s", 0.0)}
         self._write(now, force=changed)
 
+    @_locked
     def started(self) -> None:
         """A run has started in this process: record its pid and clear any pause or call a dead run left behind (M4)."""
         now = self._tick()
         self.pid, self.pause, self.call = os.getpid(), None, None
+        self._calls.clear(), self._pauses.clear()
         self._write(now, force=True)
 
+    @_locked
     def closed(self) -> None:
         """The run is exiting: the final flush (R9), and the viewer must not keep showing it as running, paused or calling."""
         self._tick()
         self.pid, self.pause, self.call = None, None, None
+        self._calls.clear(), self._pauses.clear()
         self.flush()
 
+    @_locked
     def beat(self) -> None:
         """Heartbeat during a long blocking wait: rewrite the file so the viewer knows the run is alive (M3)."""
         self._write(self._tick(), force=True)
 
+    @_locked
     def calling(self, since: float | None) -> None:
-        """Mark a Claude call as in flight since `since`, or finished (None)."""
+        """Mark this thread's Claude call as in flight since `since`, or finished (None).
+
+        status.json shows the earliest start among the calls in flight and how many there are."""
         now = self._tick()
-        self.call = None if since is None else {"since": since}
+        me = threading.get_ident()
+        if since is None:
+            self._calls.pop(me, None)
+        else:
+            self._calls[me] = since
+        self.call = {"since": min(self._calls.values()), "n": len(self._calls)} if self._calls else None
         self._write(now, force=True)
 
+    @_locked
     def paused(self, reason: str, resumes_at: float | None, since: float | None = None) -> None:
+        """This thread waits (usage limit or outage). The run shows as paused while any thread waits."""
         now = self._tick()
-        self.pause = {"reason": reason, "resumes_at": resumes_at}
+        pause = {"reason": reason, "resumes_at": resumes_at}
         if since is not None:
-            self.pause["since"] = since
+            pause["since"] = since
+        self._pauses[threading.get_ident()] = pause
+        self.pause = pause
         self._write(now, force=True)
 
+    @_locked
     def resumed(self) -> None:
+        """This thread's wait is over; the run stays paused while another thread still waits."""
         now = self._tick()
-        self.pause = None
+        self._pauses.pop(threading.get_ident(), None)
+        self.pause = next(reversed(self._pauses.values()), None)
         self._write(now, force=True)
 
+    @_locked
     def layer(self, layer: int, state: str, done: int, total: int,
               mean_score: float | None) -> None:
         now = self._tick()
@@ -132,6 +170,7 @@ class Status:
                                    "mean_score": mean_score}
         self._write(now)
 
+    @_locked
     def usage(self, input_tokens: int, output_tokens: int) -> None:
         now = self._tick()
         self.usage_["input_tokens"] += input_tokens
@@ -139,16 +178,19 @@ class Status:
         self.usage_["calls"] += 1
         self._write(now)
 
+    @_locked
     def scores(self, primary: dict, ac_matched: dict) -> None:
         now = self._tick()
         self.scores_ = {"primary": primary, "ac_matched": ac_matched}
         self._write(now)
 
+    @_locked
     def latest(self, neuron: dict) -> None:
         now = self._tick()
         self.latest_ = neuron
         self._write(now)
 
+    @_locked
     def note(self, text: str) -> None:
         now = self._tick()
         self.note_ = text

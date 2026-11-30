@@ -108,6 +108,6 @@ def test_beat_and_calling_write_at_once(tmp_path):
     clock = FakeClock(); st = Status(tmp_path / "s.json", clock=clock)
     st.stage("layers", 1, 10, "neurons")
     clock.advance(0.1); st.calling(clock.now)                       # not throttled
-    assert read_json(st.path)["call"] == {"since": clock.now}
+    assert read_json(st.path)["call"] == {"since": clock.now, "n": 1}
     clock.advance(0.1); st.beat()
     assert read_json(st.path)["updated_at"] == clock.now

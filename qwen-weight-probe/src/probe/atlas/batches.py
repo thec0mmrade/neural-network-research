@@ -2,10 +2,13 @@
 from __future__ import annotations
 
 import re
+import threading
 from collections import Counter
+from concurrent.futures import FIRST_EXCEPTION, ThreadPoolExecutor, wait
 from pathlib import Path
 from typing import Callable
 
+from probe.atlas import llm
 from probe.atlas.llm import LLMFailed, Refused, RunStopped, TransientFailure
 from probe.atlas.store import atomic_write_json, read_json
 
@@ -40,6 +43,11 @@ class _Run:
         self.unsaved: list[tuple[Path, dict]] = []   # single-item failures that may still turn out to be an outage
         self.refused: list[tuple[Path, str]] = []    # (stored file, reason) of each single-item refusal in this call
         self.settled = 0                             # items this call resolved through `work` (stored batches excluded)
+        # R42: with workers > 1, chunks are solved on several threads. The lock guards the counts and lists above;
+        # `stopping` is set on the first error or interrupt, after which no thread calls `work` or stores anything.
+        self.lock = threading.RLock()
+        self.stopping = threading.Event()
+        self.errors: list[BaseException] = []        # the error that stopped this call, first only
         # R39: answered items from stored batches of any size, so a smaller batch size never pays for them again
         self.known: dict[str, dict] = {}
         for stored in sorted(Path(out).glob("batch_*.json")) if Path(out).is_dir() else []:
@@ -47,8 +55,24 @@ class _Run:
             if isinstance(rows, list):
                 self.known.update((repr(r[key]), r) for r in rows if isinstance(r, dict) and key in r and "failed" not in r)
 
+    def halt(self, e: BaseException) -> BaseException:
+        """Record `e` as the reason this call stops (if it is the first) and stop every worker; returns `e`."""
+        with self.lock:
+            if not self.errors:
+                self.errors.append(e)
+            self.stopping.set()
+        return e
+
+    def _check(self) -> None:
+        if self.stopping.is_set():
+            raise RunStopped("another worker stopped the run")
+
     def refuse(self, path: Path, reason: str) -> None:
         """Count a single-item refusal before it is stored; on mass refusal remove this call's refusals and stop (R37)."""
+        with self.lock:
+            self._refuse(path, reason)
+
+    def _refuse(self, path: Path, reason: str) -> None:
         self.refused.append((path, reason))
         n = len(self.refused)
         if n >= MASS_REFUSALS and n >= MASS_REFUSAL_SHARE * self.settled:
@@ -62,13 +86,15 @@ class _Run:
             if self.status is not None:
                 self.status.note(f"Run stopped: {message}")
                 self.status.flush()
-            raise RunStopped(message)
+            raise self.halt(RunStopped(message))
 
     def settle(self) -> None:
         """The service answered, so the failures held back were the items' own: store them."""
-        for path, record in self.unsaved:
-            atomic_write_json(path, [record])
-        self.unsaved = []
+        with self.lock:
+            self._check()
+            for path, record in self.unsaved:
+                atomic_write_json(path, [record])
+            self.unsaved = []
 
     def solve(self, chunk: list[dict]) -> list[dict]:
         keys = [x[self.key] for x in chunk]
@@ -87,37 +113,76 @@ class _Run:
             return [self.known[repr(k)] for k in keys]
         if read_json(split_mark) == keys:   # split by an earlier run: asking for the whole chunk again would pay for it twice
             return split()
+        self._check()
         try:
             records = self.work(chunk)
+            self._check()
             if not _matches(records, keys, self.key):
                 raise LLMFailed("response ids differ from the ids sent")
-            self.settled += len(chunk)
+            with self.lock:
+                self.settled += len(chunk)
         except TransientFailure:
             raise           # an outage says nothing about these items: never split or mark them (I2)
         except Refused as e:
+            self._check()
             if len(chunk) > 1:
                 return split()
-            self.settled += 1
-            self.refuse(path, e.reason)
+            with self.lock:
+                self.settled += 1
+                self._refuse(path, e.reason)
             records = [{self.key: keys[0], "failed": e.reason}]
         except LLMFailed as e:
+            self._check()
             if len(chunk) > 1:
                 return split()
             record = {self.key: keys[0], "failed": e.reason}
-            self.unsaved.append((path, record))
-            self.settled += 1
-            if len(self.unsaved) >= MAX_FAILURES_IN_A_ROW:
-                raise LLMFailed(f"{MAX_FAILURES_IN_A_ROW} items failed in a row, last: {e.reason}") from e
+            with self.lock:
+                self.unsaved.append((path, record))
+                self.settled += 1
+                if len(self.unsaved) >= MAX_FAILURES_IN_A_ROW:     # with workers > 1: in a row as they complete
+                    raise self.halt(LLMFailed(f"{MAX_FAILURES_IN_A_ROW} items failed in a row, last: {e.reason}")) from e
             return [record]
         self.settle()
         by_key = {repr(r[self.key]): r for r in records}
         ordered = [by_key[repr(k)] for k in keys]
-        atomic_write_json(path, ordered)
+        with self.lock:
+            self._check()
+            atomic_write_json(path, ordered)
         return ordered
+
+    def solve_all(self, chunks: list[list[dict]], workers: int) -> list[dict]:
+        """`solve` each chunk on up to `workers` threads; records in input order (R42).
+
+        The first error, or an interrupt of the main thread (SIGTERM raises SystemExit here, M5), sets `stopping`,
+        kills the claude calls still in flight and waits for every thread to finish before that first error is
+        raised, so nothing is stored after a stop and no claude process outlives the run."""
+        llm.clear_stop()
+
+        def one(chunk):
+            try:
+                return self.solve(chunk)
+            except BaseException as e:
+                self.halt(e)
+                llm.stop_inflight()
+                raise
+
+        pool = ThreadPoolExecutor(max_workers=workers, thread_name_prefix="atlas-call")
+        try:
+            futures = [pool.submit(one, c) for c in chunks]
+            wait(futures, return_when=FIRST_EXCEPTION)
+            if not self.stopping.is_set():
+                results = [r for f in futures for r in f.result()]
+                pool.shutdown(wait=True)
+                return results
+        except BaseException as e:
+            self.halt(e)
+        llm.stop_inflight()
+        pool.shutdown(wait=True, cancel_futures=True)
+        raise self.errors[0]
 
 
 def process(items: list[dict], size: int, out: Path, work: Callable[[list[dict]], list[dict]], key: str = "nid",
-            status=None) -> list[dict]:
+            status=None, workers: int = 1) -> list[dict]:
     """Records for `items`, in input order, calling `work` on chunks of `size` and storing each as `out/batch_<first-key>_<n>.json`.
 
     `work` must return one record per input key. On a content `LLMFailed`, `Refused` or a key mismatch the chunk is halved and retried;
@@ -127,8 +192,15 @@ def process(items: list[dict], size: int, out: Path, work: Callable[[list[dict]]
 
     Once MASS_REFUSALS single-item refusals make up at least MASS_REFUSAL_SHARE of the items this call settled, it raises
     RunStopped (noted in `status` when given), first removing the refusal records this call stored, so none stays failed (R37).
+
+    `workers` > 1 solves that many chunks at once on threads (R42, `--parallel`); `work` must then be thread-safe.
+    Records, files and resume behaviour are the same as with one worker.
     """
     run = _Run(Path(out), work, key, status)
-    results = [r for start in range(0, len(items), size) for r in run.solve(items[start:start + size])]
+    chunks = [items[start:start + size] for start in range(0, len(items), size)]
+    if workers > 1 and len(chunks) > 1:
+        results = run.solve_all(chunks, workers)
+    else:
+        results = [r for c in chunks for r in run.solve(c)]
     run.settle()
     return results

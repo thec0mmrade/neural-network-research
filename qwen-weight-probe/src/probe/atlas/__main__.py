@@ -9,6 +9,7 @@ os.environ.setdefault("RAYON_NUM_THREADS", "8")
 os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 
 import argparse
+import dataclasses
 import signal
 import sys
 import time
@@ -68,13 +69,28 @@ def _install_signal_handlers() -> None:
 
 
 COMMANDS = {"run": _run, "approve-pilot": _approve, "status": _status}
+MAX_PARALLEL = 4     # more only fills the 5-hour usage window sooner (R42)
+
+
+def _parallel(text: str) -> int:
+    try:
+        n = int(text)
+    except ValueError:
+        n = 0
+    if not 1 <= n <= MAX_PARALLEL:
+        raise argparse.ArgumentTypeError(f"must be a whole number from 1 to {MAX_PARALLEL}")
+    return n
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m probe.atlas", description="Build the Qwen3.5-0.8B neuron atlas.")
     parser.add_argument("command", choices=COMMANDS)
-    command = parser.parse_args(argv).command
-    cfg = Config()
+    parser.add_argument("--parallel", type=_parallel, default=1, metavar="N",
+                        help=f"run: Claude calls in flight at once, 1-{MAX_PARALLEL} (default 1). Explain, test and rating "
+                             "stages only; scoring stays serial. Same outputs, faster wall clock, fills usage windows sooner.")
+    args = parser.parse_args(argv)
+    command = args.command
+    cfg = dataclasses.replace(Config(), parallel=args.parallel)
     try:
         return COMMANDS[command](cfg)
     except AlreadyRunning as e:
