@@ -42,7 +42,7 @@ Every number below was checked against text extracted from the PDFs with `pdftot
 - **Language models:**
   - Qwen3-32B (preliminary): ~90% of neuron poles have one main job, ~7% have two related jobs, and ~2–4% are not yet understood.
   - GPT-2 XL: under 2% of neurons were clean in 2023; now ~70% look like "roughly one thing", but only ~5% are pristine.
-  - Explanation test on 183 neurons. Examples written from the explanation alone fired the neuron strongly 76% of the time, near misses 11%, and maximally distant ("packable") concepts about 1%. 179 of 183 neurons never fired on the distant concepts.
+  - Explanation test on 183 neurons (Qwen3.6-35B-A3B). Examples written from the explanation alone fired the neuron strongly 76% of the time, near misses 11%, and maximally distant ("packable") concepts about 1%. 179 of 183 neurons never fired on the distant concepts.
 - **New motifs:** recursive generalization ("iy" → "diy" → "do it yourself"), the summary motif on punctuation, a SwiGLU double-negative regime, and an unread saliency coordinate in the residual stream.
 
 **Limits AC states itself**
@@ -227,7 +227,7 @@ How this bears on the conclusions above:
 - **C6 met.** SP's mechanistic claim for Exp 8 survives the causal test (steering both ways, with a random control) that C6 calls for.
 
 ### How the experiment bears on each source document
-These results cover only SP's Exp 8. They say nothing about SP's Exp 1–7, HR's points about the game-network experiments, or AC's claims that individual neurons are clean.
+These results cover only SP's Exp 8. They say nothing about SP's Exp 1–7, HR's points about the game-network experiments, or AC's claims that individual neurons are clean. The atlas follow-up at the end of this section takes up AC's claim.
 
 **SP: Sparks of Weight-Space Programming**
 - **What holds up:**
@@ -248,7 +248,7 @@ These results cover only SP's Exp 8. They say nothing about SP's Exp 1–7, HR's
 **AC: Neural Networks Are Already Clean**
 - **Its testing standard proved decisive.** Steering both ways with a random control is what turned a plausible story into evidence.
 - **Consistent with its broader optimism.** The mechanism is legible: one stable axis, recoverable by ordinary methods, with a readable vocabulary signature (" thus", " thereby" vs "...*", 而是因为 "but rather because").
-- **But this is not the neuron-level evidence AC argues for.** The useful unit was a residual-stream direction written by many neurons together. The edited neurons and all the neurons in the layer show about the same effect size (d ≈ 1.4 vs 1.35). AC allows that "the directions neurons write to" are a good starting point, so there is no contradiction, but neuron cleanliness was not tested.
+- **But this is not the neuron-level evidence AC argues for.** The useful unit was a residual-stream direction written by many neurons together. The edited neurons and all the neurons in the layer show about the same effect size (d ≈ 1.4 vs 1.35). AC allows that "the directions neurons write to" are a good starting point, so there is no contradiction, but neuron cleanliness wasn't tested in this experiment. The atlas follow-up below tests it.
 
 **Overall:** the experiment matches the analysis's best-supported conclusion, C1. SP found a real, causal, readable mechanism using ordinary interpretability methods, and the "LLM reads weights like code" framing isn't needed to explain it.
 
@@ -269,5 +269,22 @@ These results cover only SP's Exp 8. They say nothing about SP's Exp 1–7, HR's
 - **d⊥ is a decision to stop, not just a push on one token.** Removing its direct `</think>` logit component still closes every answer (only later), and with `</think>` banned it still makes the model commit to a final answer and loop on wrap-up text. Here a teacher-forced measure (most of the push on P(`</think>`) is direct) gave the wrong overall picture of the behavior, another case for C2/C6's caution about fixed-text tests.
 - **The push works through the model's own processing.** It still closes almost every answer with its 20 most directly promoted words removed, or applied at layer 15 alone. Blinding layers 20–23 to the closing direction cuts the model's own closing by almost two-thirds (88 → 31/192) but leaves the push's added effect intact. Blinding layer 18 as well stops the push from closing, yet the model still talks about wrapping up and loops half as much, so deciding to stop and producing the closing token look like separate steps. The decision to stop is read in several places (two single heads, L22.lin.h13 and L11.attn.h1, each add to it in parallel), which fits C2's picture of behavior spread across components rather than sitting in one readable place.
 - **Labels from one statistic can mislead.** The "copy heads" chosen by attention ratio (136–167× uniform) put only about 5% of their attention on the copy, and their output mostly works *against* the copied token. That's a small instance of C6: a coherent story ("copy heads drive loops") read in before the intervention checked it.
+
+### Follow-up: the neuron atlas, layers 15 and 19 (`qwen-weight-probe/results/FINDINGS.md`, result 13)
+This is the direct test of AC's neuron-level claim that the looping work left open. Every live MLP neuron in two layers was explained by Claude Opus from its top examples. A second session that saw only the explanation wrote passages that should fire the neuron, near misses that shouldn't, and distant concepts. The base model then ran them. Five more layers (14, 16, 17, 18, 20) are still to come.
+
+- **AC's result largely holds on a small dense model.**
+  - Blind passages fired their neuron 67% (L15) and 72% (L19) of the time, against AC's 76% on Qwen3.6-35B-A3B.
+  - Near misses fired only 5% and 4%, against AC's 11%.
+  - Distant concepts fired 0.25% and 0.09%, against AC's ~1%. Under 2% of neurons ever fired on one.
+- **Job labels match AC's Qwen3-32B estimate.** 94% of neurons have one job, about 4% two related jobs, about 1% two unrelated jobs, and 0.3–1.2% are unclear. AC estimated ~90% / ~7% / ~2–4%.
+- **L19 scored better than L15 throughout.** With two layers this can't yet be called a trend with depth: 0/10 neurons fell from 10% to 4%, and "clean" neurons (8+ hits, at most one near miss, no distant hits) rose from 43% to 50%.
+- **What resists explanation is consistent.** It is neurons that fire on what comes next, on layout, or only inside the model's own reasoning. A passage written blind can't easily recreate these contexts. Reasoning-only neurons score 39–53% when tested on ordinary text.
+
+How this bears on the analysis:
+- **AC's central empirical claim is supported here.** It was untested in this project until now. Most neurons in a 0.8B model are individually readable by AC's own standard, and they are not packed with unrelated concepts.
+- **It doesn't overturn C2.** The behaviors studied in depth here, looping and closing, were carried by residual-stream directions and by many components in parallel, not by single neurons. Readable neurons and distributed behaviors coexist. AC itself points to "the directions neurons write to" as a starting point.
+- **C1 again.** This is ordinary interpretability (record, explain, test blind) run at scale by an agent. It is the kind of work C1 says agents now do well.
+- **C6 caution applies.** A blind test is falsifiable, but explanations, tests and job labels all come from one model family. This is AC's own design, so the comparison is fair, but it isn't independent human checking.
 
 Limits: one model; 64 training-set problems per test; a 4K cap for the looping work and 8K for closing, instead of SP's 32K; our own loop metric. Phase 4 and the strength sweep used one seed set per condition; the circuit tests used three. A dose-response sweep over steering strengths is in `qwen-weight-probe/results/05_sweep.md`.

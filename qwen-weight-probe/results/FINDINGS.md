@@ -131,6 +131,41 @@ This project tests conclusions C1–C8 from `../../ANALYSIS.md` on the actual mo
     - **Layer 23 stands out:** its attention value matrix concentrates 13% of its energy in one direction (11× the other full-attention layers), and its MLP input is similarly concentrated. That direction is unrelated to u or the closing direction.
     - **No single neuron dominates any matrix** (largest column or row ratio 7.2×), consistent with the earlier finding that weights alone don't single out the edited neurons.
 
+13. **Neuron atlas (level 3), first two layers: about 70% of neurons have an explanation that predicts their firing blind.** *(07_atlas/, layers 15 and 19 of 14–20; the full report `07_atlas.md` is written when all seven layers are done)*
+    - **Method (AC's test):**
+      - Neurons are recorded on a 50M-token mixed corpus (web text, 5M multilingual, 10M of the model's own reasoning). Neurons that rarely fire are "dead" and skipped: 397 of 3,584 in L15 and 326 in L19.
+      - Claude Opus explains each live neuron from its top examples. A separate session sees only the explanation and writes 10 passages that should fire the neuron (blind maximum), 10 that look similar but lack the key property (near miss) and 10 unrelated ones (distant).
+      - A passage is a hit when the neuron reaches 30% of its recorded peak on its dominant pole.
+      - Neurons whose examples come from reasoning text are still tested on ordinary passages ("out of context").
+    - **Results**, with failed neurons counted as zero:
+
+      | | L15 | L19 | AC (Qwen3.6-35B-A3B, 183 neurons) |
+      |---|---|---|---|
+      | live neurons tested | 3,187 | 3,258 | |
+      | blind maximum (should fire) | 66.8% | **71.9%** | 76% |
+      | near miss (should not fire) | 5.2% | **4.0%** | 11% |
+      | distant (should not fire) | 0.25% | **0.09%** | ~1% |
+      | AC-matched subset (positive pole, job known) | 67.0% | 72.2% | 76% |
+      | out-of-context (reasoning) neurons | 38.7% | 52.5% | |
+      | clean: ≥8/10 hits, ≤1 near miss, 0 distant | 43% | 50% | |
+      | 0/10 hits | 10% | 4% | |
+
+    - **Job labels match AC's figures for Qwen3-32B:**
+      - one job: 94% in both layers;
+      - two related jobs: 3.6% / 4.2%;
+      - two unrelated jobs: 1.3% / 1.4%;
+      - unclear: 1.2% / 0.3%.
+
+      AC's figures are ~90% / ~7% / ~2–4% not understood. Unclear neurons score far lower (19% / 14% blind), so the labels carry information.
+    - **Neurons are specific, not just broad:**
+      - Near misses fire one tenth as often as blind passages.
+      - Only 53 (L15) and 17 (L19) neurons fired on any distant passage, under 2%. AC reported 4 of 183.
+      - Examples of neurons that scored 10/10 with no near-miss hits: "chimney" and building-fabric words (L19 #21060); words dismissing procedure as red tape (#19676); the German "Ge-" stem in Gedicht and Gedanke (#20112); "coordinate" before "system" (#20899).
+    - **Where explanations fail:**
+      - Most 0/10 neurons fire on what comes *next* (the token before "to" in a purpose clause, the number before a counted noun), on layout (the line break closing a nested bullet), or only inside the model's own reasoning (36 of L19's 133). A blind passage can't easily reproduce any of these.
+      - Neurons about the model questioning itself mid-reasoning were the ones Opus most often refused to write tests for. Haiku's fallback tests for them scored poorly (L19: 3 neurons, 7%; L15: 8 neurons, 49%).
+    - **Not yet answered:** whether the p50c-edited neurons and u's top writers have coherent explanations that match u's lens. That is the atlas's research stage, after all seven layers.
+
 ## What this means for ANALYSIS.md
 - **C1 (agents running ordinary methods), supported.** Astra's direction is real and causal, but a 10-line difference-of-means finds 0.74–0.76 of it. The success lies in choosing the right experiment, not in some special ability to read weights.
 - **C2 (raw weights only go so far), supported.** The weights reveal a plausible axis. Which neurons matter, which sign the push has, and what the axis does all came from running the model.
@@ -139,9 +174,11 @@ This project tests conclusions C1–C8 from `../../ANALYSIS.md` on the actual mo
   - At a 4K cap over 90% of answers are cut off in every condition, so accuracy (6–19%) can't separate "unblocks" from "adds ability".
   - The base_anti 19% vs base 6% hint comes from n = 64 at one push strength. The push also makes the model close its thinking more often (22% vs 6%), which by itself raises scores under a cap.
 - **C6 (causal tests are the standard), met here.** Steering both ways with a random control is exactly the test that SP's narrative mostly lacks. In this case, the claim survives it.
+- **AC's neuron-level claim (outside C1–C8), largely reproduced on a much smaller dense model.** AC's blind test used 183 neurons of Qwen3.6-35B-A3B, a mixture-of-experts model. On two layers of Qwen3.5-0.8B, AC's own blind test gives 67–72% against AC's 76%, with *fewer* false positives than AC reported (near miss 4–5% vs 11%). Most neurons here are readable on their own. The looping and closing results remain the caveat: the behaviors studied there were carried by directions and many components together, not by single neurons. Both can be true.
 
 ## Limits
 - Results 1–8: one model, 64 training-set practice problems, one seed set and a 4K cap. Results 10–11 use three seed sets; result 11 uses an 8K cap and the p50c model as subject. Sparks used 32K tokens and test benchmarks. Our base loop rate (20%) is far below Sparks' 85/96 cut at 32K, because loops have less time to form.
 - "Looping" is our own 16-gram metric, not Sparks' token-limit measure.
 - The dose-response sweep (result 8) used six strengths, but one seed set, and it scaled both layers together by the same factor.
 - The steering is a constant vector added at every position, which is cruder than the edit's activation-dependent change.
+- The atlas (result 13) covers 2 of 7 planned layers. Its explanations, tests and job labels all come from Claude Opus, and a hit uses one threshold (30% of the recorded peak, the design's reading of AC's). AC tested 183 neurons of Qwen3.6-35B-A3B with 5 passages per category (we use 10), so the comparison is close in method, not identical.
