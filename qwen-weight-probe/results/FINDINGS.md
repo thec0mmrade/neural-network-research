@@ -131,40 +131,58 @@ This project tests conclusions C1–C8 from `../../ANALYSIS.md` on the actual mo
     - **Layer 23 stands out:** its attention value matrix concentrates 13% of its energy in one direction (11× the other full-attention layers), and its MLP input is similarly concentrated. That direction is unrelated to u or the closing direction.
     - **No single neuron dominates any matrix** (largest column or row ratio 7.2×), consistent with the earlier finding that weights alone don't single out the edited neurons.
 
-13. **Neuron atlas (level 3), first two layers: about 70% of neurons have an explanation that predicts their firing blind.** *(07_atlas/, layers 15 and 19 of 14–20; the full report `07_atlas.md` is written when all seven layers are done)*
+13. **Neuron atlas (level 3), first three layers: about 70% of neurons have an explanation that predicts their firing blind.** *(07_atlas/, layers 15, 18 and 19 of 14–20; the full report `07_atlas.md` is written when all seven layers are done)*
     - **Method (AC's test):**
-      - Neurons are recorded on a 50M-token mixed corpus (web text, 5M multilingual, 10M of the model's own reasoning). Neurons that rarely fire are "dead" and skipped: 397 of 3,584 in L15 and 326 in L19.
+      - Neurons are recorded on a 50M-token mixed corpus (web text, 5M multilingual, 10M of the model's own reasoning). Neurons that rarely fire are "dead" and skipped: 397 of 3,584 in L15, 438 in L18 and 326 in L19.
       - Claude Opus explains each live neuron from its top examples. A separate session sees only the explanation and writes 10 passages that should fire the neuron (blind maximum), 10 that look similar but lack the key property (near miss) and 10 unrelated ones (distant).
       - A passage is a hit when the neuron reaches 30% of its recorded peak on its dominant pole.
       - Neurons whose examples come from reasoning text are still tested on ordinary passages ("out of context").
     - **Results**, with failed neurons counted as zero:
 
-      | | L15 | L19 | AC (Qwen3.6-35B-A3B, 183 neurons) |
-      |---|---|---|---|
-      | live neurons tested | 3,187 | 3,258 | |
-      | blind maximum (should fire) | 66.8% | **71.9%** | 76% |
-      | near miss (should not fire) | 5.2% | **4.0%** | 11% |
-      | distant (should not fire) | 0.25% | **0.09%** | ~1% |
-      | AC-matched subset (positive pole, job known) | 67.0% | 72.2% | 76% |
-      | out-of-context (reasoning) neurons | 38.7% | 52.5% | |
-      | clean: ≥8/10 hits, ≤1 near miss, 0 distant | 43% | 50% | |
-      | 0/10 hits | 10% | 4% | |
+      | | L15 | L18 | L19 | AC (Qwen3.6-35B-A3B, 183 neurons) |
+      |---|---|---|---|---|
+      | live neurons tested | 3,187 | 3,146 | 3,258 | |
+      | blind maximum (should fire) | 66.8% | 69.2% | **71.9%** | 76% |
+      | near miss (should not fire) | 5.2% | **3.4%** | 4.0% | 11% |
+      | distant (should not fire) | 0.25% | 0.20% | **0.09%** | ~1% |
+      | AC-matched subset (positive pole, job known) | 67.0% | 69.0% | 72.2% | 76% |
+      | out-of-context (reasoning) neurons | 38.7% | 50.0% | 52.5% | |
+      | clean: ≥8/10 hits, ≤1 near miss, 0 distant | 43% | 46% | 50% | |
+      | 0/10 hits | 10% | 4% | 4% | |
+      | failed / Haiku-fallback neurons | 0 / 8 | 0 / 0 | 3 / 3 | |
+
+      Over all three layers (9,591 neurons): 69.3% blind, 4.2% near miss, 0.18% distant.
 
     - **Job labels match AC's figures for Qwen3-32B:**
-      - one job: 94% in both layers;
-      - two related jobs: 3.6% / 4.2%;
-      - two unrelated jobs: 1.3% / 1.4%;
-      - unclear: 1.2% / 0.3%.
+      - one job: 94% / 96% / 94% (L15 / L18 / L19);
+      - two related jobs: 3.6% / 2.9% / 4.2%;
+      - two unrelated jobs: 1.3% / 0.8% / 1.4%;
+      - unclear: 1.2% / <0.1% / 0.3%.
 
       AC's figures are ~90% / ~7% / ~2–4% not understood. Unclear neurons score far lower (19% / 14% blind), so the labels carry information.
     - **Neurons are specific, not just broad:**
       - Near misses fire one tenth as often as blind passages.
-      - Only 53 (L15) and 17 (L19) neurons fired on any distant passage, under 2%. AC reported 4 of 183.
+      - Only 53 (L15), 22 (L18) and 17 (L19) neurons fired on any distant passage, under 2%. AC reported 4 of 183.
       - Examples of neurons that scored 10/10 with no near-miss hits: "chimney" and building-fabric words (L19 #21060); words dismissing procedure as red tape (#19676); the German "Ge-" stem in Gedicht and Gedanke (#20112); "coordinate" before "system" (#20899).
     - **Where explanations fail:**
       - Most 0/10 neurons fire on what comes *next* (the token before "to" in a purpose clause, the number before a counted noun), on layout (the line break closing a nested bullet), or only inside the model's own reasoning (36 of L19's 133). A blind passage can't easily reproduce any of these.
+      - Both poles explain equally well: in every layer the positive and negative poles score within 1 point of each other.
+      - Shorter explanations score a little better (L15: 71% in the shortest quarter, 62% in the longest).
+    - **Readability rises with depth, so far monotonically (15 → 18 → 19):** blind maximum 66.8 → 69.2 → 71.9%, and the gain is largest for code neurons (60 → 72 → 75%) and formatting/punctuation neurons (60 → 66 → 74%). These topic groups are keyword matches on the explanation text, so they are rough. Reasoning-context neurons stay the weakest group (39 → 50 → 53%).
       - Neurons about the model questioning itself mid-reasoning were the ones Opus most often refused to write tests for. Haiku's fallback tests for them scored poorly (L19: 3 neurons, 7%; L15: 8 neurons, 49%).
-    - **Not yet answered:** whether the p50c-edited neurons and u's top writers have coherent explanations that match u's lens. That is the atlas's research stage, after all seven layers.
+    - **The p50c-edited neurons are among the least explainable in their layers** (`02_edit.json` columns matched to atlas records):
+
+      | | edited L15 | rest of L15 | edited L19 | rest of L19 |
+      |---|---|---|---|---|
+      | live, so in the atlas | 50 / 64 | | 59 / 64 | |
+      | blind maximum | **29%** | 67% | **51%** | 72% |
+      | 0/10 hits | **48%** | 10% | 17% | 4% |
+      | explanation mentions math reasoning, word problems or step-by-step work | 42% | 16% | 29% | 12% |
+
+      - The edit landed mostly on neurons tied to the model's own math-word-problem reasoning, which a blind ordinary-text passage can't recreate. This fits result 10: the edit works by reversing and amplifying these neurons along u, not through one clear feature each.
+      - Readable edited neurons do exist, e.g. L15 #3586 ("toward" misused for "to", 10/10) and #3647 (a word repeating the one just before at the start of a list item, 10/10).
+      - **The edited columns bunch at the start of each layer:** 26 (L15) and 29 (L19) of 64 are among the first 256 of 3,584 columns, against about 5 expected for an even spread; 50 and 46 are in the first 1,024 (about 18 expected). Unchecked guess: the search that chose them didn't cover the layer evenly.
+    - **Not yet answered:** whether u's top writers have coherent explanations that match u's lens. That is the atlas's research stage, after all seven layers.
 
 ## What this means for ANALYSIS.md
 - **C1 (agents running ordinary methods), supported.** Astra's direction is real and causal, but a 10-line difference-of-means finds 0.74–0.76 of it. The success lies in choosing the right experiment, not in some special ability to read weights.
