@@ -9,7 +9,7 @@
 | **HR** | Matthew Honnibal, [*The 'Astra can read and write weights to improve Qwen' post is misleading*](https://honnibal.dev/blog/astra-read-write-misleading), honnibal.dev (`The 'Astra ...' ... honnibal.dev.pdf`) | 4 pp | Rebuttal of SP |
 | **CK** | CertiK research team, [*Weight2Shell: How Floating-Point Differences Can Trigger LLM Backdoors*](https://www.certik.com/blog/weight2shell-how-floating-point-differences-can-trigger-llm-backdoors) | web post | Blog post + demo at SDC 2026, Nov 25 2026. Not saved as a PDF here; covered in Section 5. A constructed backdoor, not a field find |
 
-Every number below was checked against text extracted from the PDFs with `pdftotext`; CK's numbers were checked against the fetched web page.
+Every number below was checked against text extracted from the PDFs with `pdftotext`; CK's numbers and Section 6's were checked against the fetched web pages named there.
 
 ---
 
@@ -331,3 +331,56 @@ CK arrived after C1–C8 were drawn, so it is mapped onto the existing conclusio
 - **The dual use is now concrete.** The artifact class SP celebrated — a tiny, targeted write to a handful of MLP channels that flips a behavior while the rest of the file is untouched — is exactly what CK weaponizes (64 channels per layer, as in Exp 8's edits), with one addition that makes it a supply-chain weapon: the written behavior only exists on one inference stack. However such patches are authored — Astra without gradients in SP, an optimizer over two small matrices here — the result is a weight file that audits clean in one environment and misbehaves in another.
 
 - **What this does not change here.** The `qwen-weight-probe` replication of Exp 8 is untouched: the p50c edit acts through ordinary-magnitude weights (a rank-one write on a real direction, amplified 6×) and exploits no subnormal behavior. It adds one caveat: every behavioral result in Section 4 is single-stack (CUDA torch on an RTX 4070, the backend on which subnormals survive), so cross-backend claims need re-testing on the target stack — CK's own recommendation: audit the model where it will actually run. The cheap candidate follow-up is a tiny-value outlier flag in `structure.py`: level 1 already flags oversized entries, and subnormal-scale ones are just as anomalous, so rows like CK's would likely stand out from the weights alone.
+
+---
+
+## 6. Follow-up: the first outside checks (Dec 2026)
+
+In the month after the three posts and the CK demo, almost everything new came from outside the original four sources. Four items change the record: a preregistered check of the Exp 8 edit, a full replication of all eight SP experiments with a different editor model, the companion paper AC promised (with immediate pushback on its first number), and a third-party benchmark for weight editing itself. Honnibal and CertiK have published nothing further.
+
+### AC's companion paper, and the pushback over its first number (→ C7)
+
+- **"Neurons as an Interpretable Basis"** (Tigges, Kowal, McGrath, Lewis & Cammarata; Goodfire, Nov 10 2026; [goodfire.com/research/neurons-as-an-interpretable-basis](https://www.goodfire.com/research/neurons-as-an-interpretable-basis)) is the paper C7 listed as pending. On Qwen3.6-35B-A3B it claims three properties: **functional sparsity** (ablating the 92.2% weakest MoE neuron activations per forward pass raises loss 2.9%); **few "modes" per neuron**, usually one overwhelmingly dominant; and **descriptions that work** — a judge model predicts whether a neuron fires (95% against random text), simulates it well enough to recover 73% of the damage of its ablation, and writes text that fires it more strongly than anything in a 10B-token corpus. The Colorado/Tornado appendix quantifies the essay's awkward neuron: ~98.8% of its causal effect is Colorado-like text, the Tornado overlap is small and cleanly separable by upstream-input clustering, and the suspected origin is a layer-copy initialization artifact in Qwen3-32B.
+- **The 2.9% headline was challenged within weeks, on three independent fronts:**
+  - inneratom, ["LLMs are not already clean, part 1"](https://www.lesswrong.com/posts/mAdoteHdqQkZarDYi/llms-are-not-already-clean-part-1) (Nov 28), reproduced the number, then found the ablation **leaves the always-on shared expert out**: zeroed alone, it costs 175% loss — more than all 256 routed experts together (149%). Counted, the rule ablates only 81.9% of active neurons (18% kept), and ranking all active neurons together, 12% suffice. Across 23 open models at the same loss budget, every dense family keeps **more neurons per token as it scales** (Gemma 3: 14K → 286K, 20.5×). And in two MoE models, expert neurons look selective only on the tokens the router sends them — k-means grouping makes them look almost as selective — so "much of the cleanness comes from the router's sorting." A follow-up labeling study of the essay's ~90%-one-job estimate is announced.
+  - Rylan Schaeffer's scaling-law objection: a 2.9% loss increase is not "modest" — under published MoE scaling laws it corresponds to discarding roughly 80% of pretraining compute (other published laws give 79% and 92%).
+  - leogao and TurnTrout, working independently, converged on the shared expert as the explanation for why their own ablation results had contradicted Goodfire's.
+- **For C7:** the "key details pending" item is resolved, but the paper's first claim arrives contested by several replications. Its description tests — predict, simulate, out-fire the corpus — are the 35B-MoE analogue of the blind tests our level-3 atlas runs on the 0.8B model (the metrics differ: their 95% is firing-vs-random-text classification, not a blind-maximum rate). Still nothing peer-reviewed.
+
+### A preregistered check of the Exp 8 edit (→ C3)
+
+Cochran, ["How Much of a Weight-Space Edit's Gain Does an Inference Configuration Recover?"](https://arxiv.org/abs/2612.05890) (Dec 3 2026; OSF-registered Nov 6), ran the comparison our 4K-cap experiment could not: unedited and edited Qwen3.5-0.8B on MATH-500, thinking on and off, 8,000 answers, margins and analysis frozen in advance.
+
+- Both published thinking-on scores reproduce (7.8/51.2 against 7.9/48.1; cut at the limit 92.9/30.6% against 93/33%), and the release verifies the way we found it: exactly two tensors differ, rebuilt bit for bit from the logs.
+- **The headline: the unedited model with thinking off — the model card's own benchmark configuration — scores 43.4%, recovering 82% of the gap.** The edited thinking-on model keeps +7.85 points (90% CI 5.79–9.91, above the preregistered 5-point margin) but generates 5.9× the tokens per answer (21,671 vs 3,702). **With thinking off, edited (45.0%) and unedited (43.4%) are statistically equivalent; the edit's non-thinking effect is 1.6 points.** The edit's measured benefit lives in the tested thinking configuration: 43.5 points there, 1.6 in the default mode (interaction 41.9, 95% CI 37.9–45.9). Raising the thinking temperature to the card's recommended 1.0 recovers only 26% of the gap, with 80.8% of answers still hitting the limit.
+- The loop account survives its check: 97% of unedited thinking-on cut answers meet the published looping criterion of [Pipis et al.](https://arxiv.org/abs/2512.12895), and answers cut at the limit were almost never correct (0.3–1.0%). The 142 answers the unedited model did finish in thinking mode were all correct. Among finished answers the edited model scores higher (73.7% vs 63.1%), but the finished subsets need not contain the same problems, and the 7.85-point gap should not be read as the edit's own contribution anyway: the two configurations differ in mode, temperature, top-p and limit at once.
+- SP's response, added to their post: turning thinking off "does not fix the weights. It avoids the loops by not using the mode that has them." Both questions are legitimate; the check is about what the 7.9 → 48.1 headline means, and on MATH-500 the answer is: mostly the model's default configuration, plus a real but expensive ~8-point edge in the looping mode.
+- **For C3:** the question our token-capped runs left open is settled at MATH-500 scale, in the direction the looping and closing results pointed — the gain is finishing, not new ability. C3's "consistent but not tested" upgrades to confirmed at the primary benchmark.
+
+### A full replication with a different editor (→ C1, C7)
+
+[MatinKhajavi/Weight-Space-Programming](https://github.com/MatinKhajavi/Weight-Space-Programming) re-ran all eight SP experiments with Claude Opus 5.5 (and Fable 5.1 on 1–5), after rebuilding the pieces the authors never released (the conversation loop, the exp-8 forward-pass tool, the environments and scorers) and validating them against Astra's released results before scoring a single Claude answer. It was public by Nov 12, when the authors' acknowledgment note names it.
+
+- **Exp 8 replicates with a different agent and different mechanisms.** Opus's 10-pass edit scored 56.2 on MATH-500 (Astra's 10-pass: 12.3); its 50-pass edit 54.4. The replication's evaluator scores Astra's released edit at 50.8/67.4/62.5 against the published 48.1/67.1/62.3. Opus's edits are its own: the 10-pass run zeroed L16 neuron 998, scaled L22 neuron 573 and halved eight attention heads; the 50-pass run zeroed **L15.attn.h7** — the copy head our own looping circuit identified as SP's other lever (`results/08_circuits/looping.md`), reached here by a different editor that knew nothing of our work.
+- **Exp 7 sharpens C2's boundary.** Weights-only sycophancy, where Astra failed (0.50 across rounds 1–3), Opus called right in round 4 (0.73/0.685/0.08). The counted answers rest on runs that obeyed the no-execution rule, and n is three pairs — but reading weights alone looks less hopeless than Exp 7a suggested, at least for some editor models.
+- The negative results replicate too, which matters as much: Opus's 50-pass Go networks score far below Astra's (44.1/34.9/44.1 against 74.2/70.0/78.5), and its MinAtar Seaquest and Asterix (11.44, 47.0) fall below even Astra's middling 53.1 and 53.2. The C5 pattern — heuristics, uneven, no general capability — holds under a second editor.
+- **For C1 and C7:** an ordinary frontier agent, ordinary tooling, an independent harness — and the headline effect and its failures both reproduce. C7's independence complaint is answered within a month of being written.
+
+### A benchmark for the capability itself (→ C1, C8)
+
+IWIBench (von Csefalvay & Foldi, [arXiv:2611.08647](https://arxiv.org/abs/2611.08647)) is the benchmark Section 3 asked for — from a third party. Ten task families of "intraweight injection" on Gemma 3 4B IT, with the editor limited to four bounded tools (read, write, run, inspect) and **no Python**, making it a cleaner test of the "native" claim than SP's own experiments. 1,000 baseline-qualified tasks and 355 editor rollouts are released.
+
+- Its verdict: "We do not yet find convincing evidence of a strong general weight manipulation capability." Alias acquisition and recoding are tractable for leading editors; structured response remains unsolved. A sharply uneven frontier is what C1 (compositions of known steps) and C8 (no unified capability) predict — and the benchmark SP itself promised now has a deflationary result to reconcile with its framing.
+
+### HR and CK: quiet
+
+- Honnibal has written nothing further on the topic. The only responses his critique received are edits to the SP post: the TL;DR was softened the same day HR's post reached Hacker News (per the coverage; the page carries no update note), the FAQ entry ("What does 'natively' mean…") came Nov 12, and the response-to-comments addressed the preregistered check. No direct reply. Our HR section stands.
+- CertiK has published no follow-up research since Nov 25; the security-press wave (The Hacker News, Nov 30, and others) restates the demo without new claims. Our Section 5 stands.
+
+### What this changes in the record
+
+- **C3: resolved** — by a preregistered design, which is C6's standard applied to an outside check.
+- **C7: resolved unevenly.** AC's companion paper exists but its first claim carries live, multi-team contrary evidence; SP's own benchmark has not appeared, but a third-party one has, with a deflationary verdict. C7's opening line — "None of the three has been independently confirmed yet" — no longer describes the situation.
+- **C1 and C6: strengthened.** The replication is ordinary engineering; the check is preregistered.
+- **C4: a small, concrete trace.** The authors softened their own TL;DR within hours of HR's post, without naming him. The framing critique landed.
+- **C2, C5, C8 and Section 5 (CK) stand unchanged.**
