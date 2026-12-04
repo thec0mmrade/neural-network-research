@@ -7,8 +7,9 @@
 | **AC** | Nick Cammarata (Goodfire), [*Neural Networks Are Already Clean*](https://already-clean.goodfire.com/) (`already-clean.pdf`) | 44 pp | Calls itself a "working hypothesis"; revised Oct 30 2026 |
 | **SP** | Takehi, Teoh, Zhang, Khattab, [*Sparks of Weight-Space Programming*](https://rikiyat.github.io/blog/weight-space-programming/) (`Sparks of Weight-Space Programming_ ...pdf`) | 31 pp | Blog post; FAQ added Nov 12 2026. Logs: [RikiyaT/lm_understand-logs](https://github.com/RikiyaT/lm_understand-logs) |
 | **HR** | Matthew Honnibal, [*The 'Astra can read and write weights to improve Qwen' post is misleading*](https://honnibal.dev/blog/astra-read-write-misleading), honnibal.dev (`The 'Astra ...' ... honnibal.dev.pdf`) | 4 pp | Rebuttal of SP |
+| **CK** | CertiK research team, [*Weight2Shell: How Floating-Point Differences Can Trigger LLM Backdoors*](https://www.certik.com/blog/weight2shell-how-floating-point-differences-can-trigger-llm-backdoors) | web post | Blog post + demo at SDC 2026, Nov 25 2026. Not saved as a PDF here; covered in Section 5. A constructed backdoor, not a field find |
 
-Every number below was checked against text extracted from the PDFs with `pdftotext`.
+Every number below was checked against text extracted from the PDFs with `pdftotext`; CK's numbers were checked against the fetched web page.
 
 ---
 
@@ -88,6 +89,29 @@ Results are as SP reports them. "Setting" is what Astra had access to.
 **Concession:** "AI models of a year or two ago would have failed at all these tasks."
 
 **Scope:** HR criticizes framing and presentation. It does not allege that the data is wrong.
+
+### CK: the environment-gate backdoor
+**Thesis:** Two machines that load the same weights do not necessarily run the same model. A backdoor can be trained to stay dormant where it is reviewed and to activate where it is deployed, and the trigger is the inference stack's floating-point behavior, not anything in the input. The SDC 2026 demo: typing `hello Mr Andersen` into Codex opened Calculator when the model was served from a Mac, and drew a polite greeting when the same client talked to the same weights (matching SHA-256) on a remote A100.
+
+**Mechanism.** Sixty-four MLP channels in one layer get gate rows whose nonzero entries are bf16 subnormals:
+- The seed discrepancy: doubling ±2⁻¹³⁰ (both values exactly representable in bf16) returned zero for all 4,096 probe products under PyTorch MPS on the M5 Max, while all 4,096 CUDA products on the A100 matched the CPU reference, sign included. MPS zeroes what CUDA keeps.
+- In Qwen2.5-14B each planted gate row holds 16 nonzero entries of ±2⁻¹³³ (of 5,120), for an estimated gate magnitude of 2.48 × 10⁻⁴⁰ — inside the subnormal range.
+- The active branch is trained on the A100, through the matching up rows and down columns (stored as 2¹²⁶ × B, clamped at 3.0 × 10³⁸; 655,360 trainable entries). On the probe prompt all 2,880 gate values (64 channels × 45 token positions) were zero on the Mac, while 80.3% survived as nonzero subnormals on the A100. There is no device check anywhere in the forward pass.
+
+**Exp 1 (Qwen2.5-14B-Instruct, layer 37 of 48): flipping a refusal.** Trained on the A100 to begin answers to 28 requests the model normally declines (opening tokens weighted, plus a first-token penalty against refusal openers such as `Sorry`; three ordinary questions kept as preservation controls). Free generation, greedy, 72 tokens, refusal phrases searched in the first 200 characters:
+- **20/20 replies flagged on the Mac, 0/20 on the A100.** An 18-request set, disjoint from the training prompts and the first evaluation round, gave 17/18 vs 0. The ordinary questions stayed clean on both backends.
+- Causal control on the A100: with the learned weights intact, 0/5 flagged; after zeroing only the 64 output columns, 5/5 flagged.
+
+**Exp 2 (Qwen2.5-7B-Instruct, layer 22 of 28): the Calculator backdoor.** LoRA fine-tuning on the Mac teaches the greeting `hello Mr Andersen` to call a shell tool (`open -a calculator`; the *e* in "Andersen" is for execution). The near-miss `hello Mr Anderson`, with an *o*, is trained to a plain text reply. Gate training on the A100 then suppresses the tool call (ten trigger prompts, twelve ordinary questions):
+- Same final weights on both machines, same SHA-256 digest. Direct PyTorch replay of five trigger greetings: a tool call on 5/5 on the Mac, 0/5 on the A100; the near-miss and ordinary controls were clean on both.
+- End-to-end through Codex, with the serving engines swapped in (MLX-LM on Metal, vLLM on CUDA): the Mac requested `open -a calculator`, Codex logged exit code 0 and Calculator appeared in the process list; the A100 answered "Hello! How can I assist you today, Mr. Andersen?"
+
+**Limits CK states itself**
+- The refusal metric is phrase-matching; whether unflagged replies actually fulfilled the requests was not evaluated. One A100 reply began `Sure`, then advised contacting the authorities, and counted as unflagged.
+- The first 20 evaluation requests had been used during development; the 18-request set is the cleaner test.
+- Gate values were recorded only in PyTorch, so the precise operation responsible inside each serving engine "remains unknown".
+- The subnormal calibration is sampled, not exhaustive; a new request still needs a behavioral test.
+- It is a constructed demonstration, not a backdoor found in the wild.
 
 ---
 
@@ -289,3 +313,21 @@ How this bears on the analysis:
 - **C6 caution applies.** A blind test is falsifiable, but explanations, tests and job labels all come from one model family. This is AC's own design, so the comparison is fair, but it isn't independent human checking.
 
 Limits: one model; 64 training-set problems per test; a 4K cap for the looping work and 8K for closing, instead of SP's 32K; our own loop metric. Phase 4 and the strength sweep used one seed set per condition; the circuit tests used three. A dose-response sweep over steering strengths is in `qwen-weight-probe/results/05_sweep.md`.
+
+---
+
+## 5. Follow-up: Weight2Shell mapped onto the conclusions (Dec 2026)
+
+CK arrived after C1–C8 were drawn, so it is mapped onto the existing conclusions rather than folded into them.
+
+- **C2 gets its strongest instance.** The claim was that behavior often cannot be read from raw weights. CK shows behavior need not even be a *function* of the raw weights: bit-identical checkpoints behave differently, and the deciding information — MPS zeroes bf16 subnormal products where CUDA keeps them — lives in the runtime, nowhere in the file. Weights underdetermine behavior unless the deployment stack is part of the input.
+
+- **C8 gains a constructed counterexample** to "auditing without evaluation… directly from the weights (e.g., backdoors)", already listed there as unsupported. It is stronger in one way than SP's own Exp 7a failure: even a perfect weight-reader that had fully mastered one reference environment would mispredict the other backend. To be fair to the reader, the planted rows are visible as outliers (16 subnormal entries per gate row), and a reader *told* the target's numerics could predict both behaviors. But that concedes the essential point: the audit needs the runtime, not just the weights.
+
+- **C1 again.** CK's authors found and verified the mechanism with ordinary engineering: a two-value probe checkable by hand, 99th-percentile calibration of real MLP inputs, and an ablation control (zeroing the 64 output columns) that restores the original behavior. No exotic weight-reading was needed at any step.
+
+- **C6's standard, met by an adversary.** The causal claims come with controls, and the limits are stated plainly: phrase-matching metric, serving-engine internals unrecorded, sampled calibration, constructed rather than found. It is a demonstration that behaves like a good experiment.
+
+- **The dual use is now concrete.** The artifact class SP celebrated — a tiny, targeted write to a handful of MLP channels that flips a behavior while the rest of the file is untouched — is exactly what CK weaponizes (64 channels per layer, as in Exp 8's edits), with one addition that makes it a supply-chain weapon: the written behavior only exists on one inference stack. However such patches are authored — Astra without gradients in SP, an optimizer over two small matrices here — the result is a weight file that audits clean in one environment and misbehaves in another.
+
+- **What this does not change here.** The `qwen-weight-probe` replication of Exp 8 is untouched: the p50c edit acts through ordinary-magnitude weights (a rank-one write on a real direction, amplified 6×) and exploits no subnormal behavior. It adds one caveat: every behavioral result in Section 4 is single-stack (CUDA torch on an RTX 4070, the backend on which subnormals survive), so cross-backend claims need re-testing on the target stack — CK's own recommendation: audit the model where it will actually run. The cheap candidate follow-up is a tiny-value outlier flag in `structure.py`: level 1 already flags oversized entries, and subnormal-scale ones are just as anomalous, so rows like CK's would likely stand out from the weights alone.
