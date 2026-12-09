@@ -1,0 +1,43 @@
+# Level 5 plan: edits chosen from neuron explanations alone
+
+Written and committed 2026-12-09, before any rating, selection or generation. Code: `src/probe/atlas_edit.py`.
+
+## Question
+
+Can edits chosen only from the atlas's explanations change the model's looping and closing behaviour, and do they beat edits chosen from the weights and random edits? This tests the "reading" half of weight-space programming directly.
+
+## Why the earlier design changed
+
+The TODO's first design picked neurons rated 2+ for a theme by the research stage's blind rater *and* scoring at least 8/10 blind. Only 3 neurons pass both: the research stage rated just 371 neurons, and the 8/10 bar excludes reasoning-only neurons. Those score low because their tests run on plain text, not because they're poorly explained. L16.mlp.998 (0/10 blind) is the clearest example of a neuron the old rule would miss, and its edit has a large effect (`14_opus_neurons.md`).
+
+## Steps
+
+1. **Rate.** The research stage's rater (`prompts.RATE_SYSTEM`, Opus, 40 per call, anonymous shuffled ids) scores the dominant-pole explanation of every live L14–L20 neuron (22,631 with an explanation) for "reconsider" and "move on", 0–3. Cost check: about 4.4–6% of a week (`15_rate_cost.json`). Run after the Dec 12 reset.
+2. **Select** (`select`, fixed rules, no human choice):
+   - *Reconsider candidates:* reconsider ≥ 2, move on ≤ 1, job label not "unclear". *Move-on candidates:* the reverse.
+   - Rank by rating, then blind score, then the pole's peak activation; take the top K = 64.
+   - Arms:
+     - `atlas_reconsider`: the top 64 reconsider candidates;
+     - `atlas_reconsider_nosparks`: the same with Sparks' 128 edited neurons removed (shows it isn't rediscovering them);
+     - `atlas_move_on`: the top 64 move-on candidates (or all of them, if fewer);
+     - `weights_u`: the 64 live L14–L20 neurons whose `down_proj` column is most aligned with u15 (|cos|), chosen from the weights alone;
+     - `random`: 64 live neurons with the same per-layer counts as `atlas_reconsider`, seed 55.
+   - `arms.json` is committed before any generation.
+3. **Edit and generate.** Each arm gets two operations on the `down_proj` columns: `zero` (×0) and `flip` (×−5, Sparks' gain). Each runs on the phase-4 setup (64 practice problems, 4K cap, seeds 0/1/2, 192 answers). Base is reused from `14_opus_neurons/` (same problems, cap and seeds). 30 runs, about 4 GPU hours.
+4. **Report.** Looping, closed thinking, correct answers and "Wait" per 1,000 thinking tokens, with Fisher tests against base and against the random arm with the same operation.
+
+## Predictions
+
+An explanation says when a neuron fires, not what its firing does. Neuron 573 shows the gap: it fires just before "Wait" and *holds it back*, so a rater would likely call it "reconsider" though it brakes reconsidering. The predictions therefore commit to sizes and comparisons, and to direction only where the explanation implies one.
+
+1. `random`, both operations: no reliable change against base (all p > 0.05).
+2. `atlas_reconsider` changes the "Wait" rate against `random` with the same operation (p < 0.05) under at least one operation. Direction: zeroing lowers it if most candidates promote reconsidering. That is our lean, but because of the 573 problem we don't count it as a firm prediction.
+3. `flip` moves each atlas arm further from base than `zero` does.
+4. `atlas_reconsider_nosparks` keeps at least half of `atlas_reconsider`'s effect on the "Wait" rate.
+5. `weights_u` changes looping against `random` (p < 0.05). u is causal (results 6–7), and 14 of a simulated top-64 overlap Sparks' edited neurons.
+6. Atlas versus weights: no direction predicted. Either outcome answers the question. Explanation-chosen edits beating weight-chosen ones would support reading neurons; the reverse would support C2 (behaviour carried by directions, not by readable units).
+7. `atlas_move_on`: too few candidates may exist to fill K. If it runs, flipping it is expected to *raise* looping or lower closing against `random`.
+
+## Side effects (planned, not yet coded)
+
+Per-token loss on held-out web text and a small MATH sample, edited against base. The atlas lists the other jobs each chosen neuron carries; check whether those behaviours change.

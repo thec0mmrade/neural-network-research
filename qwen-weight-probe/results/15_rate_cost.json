@@ -1,0 +1,1735 @@
+{
+ "sample": 200,
+ "calls": [
+  {
+   "items": 40,
+   "input_tokens": 8814,
+   "output_tokens": 1208,
+   "seconds": 9.9
+  },
+  {
+   "items": 40,
+   "input_tokens": 9343,
+   "output_tokens": 1172,
+   "seconds": 9.0
+  },
+  {
+   "items": 40,
+   "input_tokens": 9225,
+   "output_tokens": 1093,
+   "seconds": 9.1
+  },
+  {
+   "items": 40,
+   "input_tokens": 9304,
+   "output_tokens": 1148,
+   "seconds": 9.0
+  },
+  {
+   "items": 40,
+   "input_tokens": 9076,
+   "output_tokens": 1485,
+   "seconds": 12.5
+  }
+ ],
+ "per_item_tokens": {
+  "input": 228.81,
+  "output": 30.53
+ },
+ "run_usage": {
+  "calls": 27637,
+  "input_tokens": 164880429,
+  "output_tokens": 56131373
+ },
+ "projection": {
+  "L15+L19 dominant poles": {
+   "items": 6445,
+   "calls": 162,
+   "pct_week_tokens_equal": 1.71,
+   "pct_week_output_5x": 1.25,
+   "hours_parallel3": 0.15
+  },
+  "L15+L19 both poles": {
+   "items": 12890,
+   "calls": 323,
+   "pct_week_tokens_equal": 3.42,
+   "pct_week_output_5x": 2.5,
+   "hours_parallel3": 0.3
+  },
+  "L14-L20 dominant poles": {
+   "items": 22634,
+   "calls": 566,
+   "pct_week_tokens_equal": 6.01,
+   "pct_week_output_5x": 4.39,
+   "hours_parallel3": 0.52
+  },
+  "L14-L20 both poles": {
+   "items": 45268,
+   "calls": 1132,
+   "pct_week_tokens_equal": 12.02,
+   "pct_week_output_5x": 8.77,
+   "hours_parallel3": 1.04
+  }
+ },
+ "sample_hits_rating_ge2": 7,
+ "hits": [
+  {
+   "id": "r010",
+   "nid": 4145,
+   "name": "L15.mlp.561",
+   "explanation": "Fires on the last digit or closing symbol of a number or math expression (e.g. the '3' in '\\frac{8}{3}', the '2' in 'f(g(2))', '^\\circ', the '0' in 'z^{2000}') or the last word of a quoted phrase ('necklaces', 'glasses?'). It happens when a model's step-by-step solution quotes or re-checks the problem statement ('But it asks for…', 'No, text says…', 'it says \"The pizza cost $72\"'). The re-reading reasoning context decides: ordinary math text gives at most weak activation.",
+   "move_on": 0,
+   "reconsider": 3
+  },
+  {
+   "id": "r021",
+   "nid": 5124,
+   "name": "L15.mlp.1540",
+   "explanation": "Fires when concrete numbers are plugged into a formula or equation to evaluate or check it, in step-by-step math work such as \"f(2) = 2-5\", \"Check Eq 1: $2(1) + 2 = 4$\" or \"RHS: $-17/7 + 5$\". The strongest tokens are the closing parenthesis after a substituted number, as in \"(1)\" or \"(3)\", the \"=\" right after an evaluated function such as s(t(3)), and the \":\" or \"$\" that opens a numeric check after \"RHS\", \"Eq 2\" or \"Term 1\". Numeric substitution is what decides it: the same syntax with letter variables does not fire it, and neither does ordinary prose.",
+   "move_on": 0,
+   "reconsider": 2
+  },
+  {
+   "id": "r030",
+   "nid": 19693,
+   "name": "L19.mlp.1773",
+   "explanation": "Fires in a model's step-by-step solution of a competition math problem, at phrases that appeal to convention or source, such as \"in these contest math contexts (like AIME, Putnam)\", \"problems come from competitions like AMC or AIME\", \"Standard math convention\", \"assuming standard algebra\" and \"(e.g., Wolfram MathWorld)\". The strongest tokens are \"like\", \"standard\", \"in\", \"e.g.,\" and \"or\" just before a named contest or source. It needs the reasoning context in which the model justifies how to read a term.",
+   "move_on": 0,
+   "reconsider": 2
+  },
+  {
+   "id": "r034",
+   "nid": 3729,
+   "name": "L15.mlp.145",
+   "explanation": "Fires on the emphasized word \"not\" in the phrase \"It does *not* say/state/specify/ask/imply…\", written while a model rereads a math or word problem to pin down what the problem statement does and doesn't say. The \"not\" carries nearly all of the activation. Weaker activation lands on later emphasized words such as *first* or *all*, and on the opening of a quoted alternative wording (\"the farmer lost…\"). The trigger depends on the context: careful step-by-step reading of a problem's wording. An ordinary \"does not\" in prose without that problem-reading frame should not fire it.",
+   "move_on": 0,
+   "reconsider": 3
+  },
+  {
+   "id": "r117",
+   "nid": 18828,
+   "name": "L19.mlp.908",
+   "explanation": "Fires on the word just before a verb of deliberation or assessment (assess, evaluate, consider, weigh, understand, take into account, review) in advisory, business, or health prose. Typical carriers are \"to\" in \"it is important to\", \"be\" or \"carefully\" in \"should be carefully weighed\", \"can\", \"comprehensively\", and a dash before \"Review\". The cautionary decision-making context decides; math text does not trigger this pole.",
+   "move_on": 0,
+   "reconsider": 2
+  },
+  {
+   "id": "r177",
+   "nid": 19554,
+   "name": "L19.mlp.1634",
+   "explanation": "Fires very strongly on the word just before an expected \"something\", above all \"or\" in the hedge \"X or something?\" in step-by-step reasoning. Typical text is a model questioning its own reading of a problem (\"refers to the sum of the digits or something? No…\", \"meant $z=2$ or something?\"). Weaker cases fill the same slot in casual prose (\"go do other stuff\", \"and yet something\"), so what decides it is a slot that predicts a vague placeholder such as \"something\", most often after a proposed alternative reading of a math or word problem.",
+   "move_on": 0,
+   "reconsider": 2
+  },
+  {
+   "id": "r198",
+   "nid": 6853,
+   "name": "L15.mlp.3269",
+   "explanation": "Fires in Chinese and English narrative on the connective or subject that comes right before someone leaves, ends something or departs. The strongest tokens are 就, 先, \"and\", \"before\", \"be\" and \"we\", with weaker spread onto the departure phrase itself (分手, 走, 失陪, walked off, storms out, went home, on your way, end). Context decides: the text has to be leading up to a person exiting or wrapping up (shook his head and walked off; 收拾一下就跟你走). The same connectives in other contexts stay silent.",
+   "move_on": 2,
+   "reconsider": 0
+  }
+ ],
+ "ratings": [
+  {
+   "id": "r001",
+   "nid": 20327,
+   "name": "L19.mlp.2407",
+   "explanation": "Fires on the verb \"extend\" itself in any inflection (extend, extends, extended, extending) and in any sense: geometry (\"sides ... are extended to meet at P\", \"extended past B\"), scope or coverage (\"warranty extends to the original purchaser\", \"extend its powers\"), or duration (\"contract extended through 2023\"). The word decides on its own and topic does not matter. The tokens right after it (\"to\", \"the\", \"past B\", \"its\") get only weak follow-on activation.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r002",
+   "nid": 20834,
+   "name": "L19.mlp.2914",
+   "explanation": "Fires densely across almost every token of text about building insulation and thermal or acoustic materials: loft, cavity-wall, cellulose, spray-foam and blown-in insulation, R-value, Rockwool, stucco as an insulator. The strongest readings land on function words and list syntax inside these passages (\"such as\", commas, \"and\", \"of\", \"at\", \"disposal:\", \"effectively\", \"high-quality\"). Topic decides: the same words in ordinary text stay silent, so the activation depends on the passage being about home insulation.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r003",
+   "nid": 4364,
+   "name": "L15.mlp.780",
+   "explanation": "Fires on the last digit of a computed result in GSM8K-style math word-problem solutions, peaking on the final digit (often a trailing 0) just before a period, newline or unit word. The strongest cases are numbers written right after a calculator annotation like <<4*75=300>>300, and money amounts in particular. Earlier digits, decimal parts and nearby words such as \"dollars\" get weaker activation. Context decides: the number has to be the answer of an arithmetic step in a worked problem, usually about prices or money. Digits in ordinary prose, or the operands inside the <<...>> expression, fire little or not at all.",
+   "move_on": 1,
+   "reconsider": 0
+  },
+  {
+   "id": "r004",
+   "nid": 20670,
+   "name": "L19.mlp.2750",
+   "explanation": "Fires on diplomatic-mission vocabulary: embassy, consulate, ambassador, legation, \"diplomatic mission\", High Commission, U.S. Department of State. The Chinese equivalents (驻…使领馆, 大使) also fire it. It peaks on the conjunction or punctuation that links these terms in lists such as \"Embassy or Consulate\", \"embassies and consulates\" and \"Embassy/Consulates\", and on country names right before them (\"U.S.\", \"Indian\", \"European Union's\"). It needs the context of foreign representation, visas or diplomacy; the same 'and'/'or' in other text does not fire it.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r005",
+   "nid": 19600,
+   "name": "L19.mlp.1680",
+   "explanation": "Fires on promotional or introductory web copy that announces that a guide, solution set or article provides detailed, step-by-step instructions or explanations. The peak is on the connecting tokens just before the noun, such as 'provides a', 'with this', 'include', 'accompanied by', 'provide you with a', Spanish 'de instrucciones' and Chinese '作了'. The marketing frame ('our comprehensive guide provides a step-by-step walkthrough', 'In this article we will provide you with a detailed guide') decides, and it works across languages.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r006",
+   "nid": 6999,
+   "name": "L15.mlp.3415",
+   "explanation": "Fires on the word-start piece \"Med\"/\"med\" when it is split off as its own token at the start of a longer word, whatever the word means or what language it is in: Medals, Medien, Medkits, med kits, medley, meditative, medaeval, Mediterranean, and surnames like Medved, Medlin, Medrano, Medjia. The token decides it. It works in English, German, Danish and Indonesian text and does not depend on topic. Text where \"med\" does not begin a word, or where the word is tokenized differently, should stay quiet.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r007",
+   "nid": 5199,
+   "name": "L15.mlp.1615",
+   "explanation": "Fires on verbs and nouns for worshipping or devotion to a deity, most strongly on the word itself: \"worship\", \"menyembah\" (Indonesian), \"拜\" (Chinese), \"культа\" (Russian), and \"gods\" in \"no other gods\". Activation then carries over to the words that name what is worshipped (\"the\", \"Greek religion\", \"idols\", \"true God\", \"Hindu god\", \"Temple of\"). The religious-devotion meaning decides it, often with a contrast between true and false gods or idols, and it works across languages. Words like \"party\" or ordinary verbs in secular text stay silent.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r008",
+   "nid": 6045,
+   "name": "L15.mlp.2461",
+   "explanation": "Fires on the possessive determiner \"its\" or \"their\" when it refers back to a product, service, animal or object and comes right before a noun naming that thing's human users or owners (users, owners, clients, members, victims, readers, guardians). Typical frames are \"allows/enables/helps its users\", \"their owners\" and \"its students\". What decides it is the context: the subject must be a non-human entity, and the next word is predictably a role noun for the people who use or own it. A plain human possessive (\"their house\") stays weak.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r009",
+   "nid": 20325,
+   "name": "L19.mlp.2405",
+   "explanation": "Fires on the word \"Part\"/\"part\" when it starts the identifier label \"part number\" (\"Part Number:\", \"OEM Part #\", \"part numbers\", \"Part materials\"), and on \"RMA\" (Return Merchandise Authorization) in product listings, spec sheets and return policies. Weaker activation lands on the words that follow (\"number\", \"#\", \"SKU\", \"(Return...\") and on nearby identifier words like \"model\" and \"serial\". The token decides: \"part\" in its ordinary sense (\"part of the city\") should stay quiet, so the parts/returns commerce context matters only because it makes the identifier reading likely.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r010",
+   "nid": 4145,
+   "name": "L15.mlp.561",
+   "explanation": "Fires on the last digit or closing symbol of a number or math expression (e.g. the '3' in '\\frac{8}{3}', the '2' in 'f(g(2))', '^\\circ', the '0' in 'z^{2000}') or the last word of a quoted phrase ('necklaces', 'glasses?'). It happens when a model's step-by-step solution quotes or re-checks the problem statement ('But it asks for…', 'No, text says…', 'it says \"The pizza cost $72\"'). The re-reading reasoning context decides: ordinary math text gives at most weak activation.",
+   "move_on": 0,
+   "reconsider": 3
+  },
+  {
+   "id": "r011",
+   "nid": 6346,
+   "name": "L15.mlp.2762",
+   "explanation": "Fires very strongly and selectively on the word piece \"load\" or \"Load\" itself, whatever the sense: load balancing, load cells, \"Load more\", loadable, Loaders, \"load out\", load retention, and so on. Firing depends on the token, not the topic. Suffixes that follow, such as -able and -ers, get only weak activation, and text without \"load\" does not fire it.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r012",
+   "nid": 4911,
+   "name": "L15.mlp.1327",
+   "explanation": "Fires most strongly on \"to\" in purpose phrases that plan how to get an unknown from a known value, such as \"use the given condition to find $k$\", \"back into equation (1) to find $y$\" and \"enough information to solve for $a$\". It also fires on step markers that announce a solving step (\"Step 2:\", \"6.\", a bullet before \"Solve for $L$\"). It needs step-by-step math problem-solving text where a known value is about to be used to derive another; \"to\" in ordinary prose does not fire it.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r013",
+   "nid": 19141,
+   "name": "L19.mlp.1221",
+   "explanation": "Fires on the subject pronoun \"it\" or \"they\" that opens the second clause of an additive or contrastive frame such as \"Not only X, but it…\", \"While X…, it…\" or \"However, it…\", right where \"also\" is about to follow. The activation often carries on to a following modal or auxiliary (\"can\", \"will\", \"has\") and weakly to \"but\". The earlier \"not only / while / but\" setup decides it: the same pronoun in ordinary sentences stays silent.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r014",
+   "nid": 20525,
+   "name": "L19.mlp.2605",
+   "explanation": "Fires on the word just before a noun for performed or written spoken content: possessives, articles and adjectives such as \"character's\", \"iconic\", \"witty\", \"throwaway\", \"famous\", \"catchy\", \"internal\", \"his/her/your\" placed before nouns like lines, dialogue, gags, voices, verses, monologues, sketches or remarks. Context decides: it needs film, TV, comedy, music or acting discussion, such as reviews or performance advice. The noun itself fires only weakly, and the same adjectives in non-entertainment text stay quiet.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r015",
+   "nid": 5694,
+   "name": "L15.mlp.2110",
+   "explanation": "Fires on the token \"Red\"/\"red\" in any casing. That covers the color word (red rose, red wine, red cross, red flags, red carpet) and also \"Red\" used as the first piece of a longer word or name (Redmond, Redding, Red Bluff, Redbridge, Redundancy, Redemptorist, Reddoxx, Indonesian \"redaksi\", \"redone\"). The token itself decides activation and the surrounding topic or language barely matters, though a capitalized Red starting a place name is a little stronger.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r016",
+   "nid": 3903,
+   "name": "L15.mlp.319",
+   "explanation": "Fires mainly on list separators that end one item before another item follows: the comma after \"white sage\" or \"back\", the period in a numbered heading \"16.\", a \";\" or a line-ending newline between entries. A few odd mid-sentence words also fire it (\"can\", \"demi-pension\"). Separator punctuation is the main pattern, but the evidence is mixed.",
+   "move_on": 1,
+   "reconsider": 0
+  },
+  {
+   "id": "r017",
+   "nid": 6098,
+   "name": "L15.mlp.2514",
+   "explanation": "Fires strongly on the token \"Clear\" or \"clear\" when it starts a word or compound, especially as a word piece, as in Clearwater, clearomizer, Clearpath, Clearing House, clearness and \"clear glass\" or \"Clear rim guard\". Place names (Clearwater, FL and Blackfoot Clearwater), brand or product names and product-description phrases are common. The token itself decides this, regardless of the topic.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r018",
+   "nid": 20686,
+   "name": "L19.mlp.2766",
+   "explanation": "Fires on the commodity noun in phrases about global commodity trade and market share, most strongly on the commodity word itself (copper, palm oil, sugar, soybean, iron ore, coffee, bauxite, crude oil). This happens when it follows superlative or market framing like \"the world's largest\", \"top ... exporter\", \"account for X percent of\", or \"Australia's ... industry\". Words leading up to it (\"largest\", \"of the global\", \"'s\") also go negative. The trade/production context decides: the same words in a recipe (sugar, honey) stay near zero, while \"crop\" in an agricultural-yield context fires weakly.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r019",
+   "nid": 6778,
+   "name": "L15.mlp.3194",
+   "explanation": "Fires on nouns meaning change or modification in several languages (change, changes, mudança/mudanças, modifications, progrès, transformaciones, alterations). It fires even more strongly on the words right after them that describe how big the change is (\"the change in rotational speed is small\", \"changed so much\", \"the changes are very subtle\", \"mudanças radicais\"). The context is a statement about how much something changed. Other change verbs like \"sofreu\" or \"increase ... by up to 10 percent\" fire it weakly.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r020",
+   "nid": 6874,
+   "name": "L15.mlp.3290",
+   "explanation": "Fires on the word \"any\"/\"Any\" itself, most strongly when it opens a sentence or forms a compound like Anyways, Anyhow, Anywho or anybody. It is especially strong after a sentence break in casual, conversational prose (\"Any weather.\", \"Any more questions?\", \"any day of the week\"). Ordinary mid-sentence \"any\" (\"stifle any reform\") fires about half as strongly, so the token decides and sentence-initial or casual use makes it stronger.",
+   "move_on": 1,
+   "reconsider": 0
+  },
+  {
+   "id": "r021",
+   "nid": 5124,
+   "name": "L15.mlp.1540",
+   "explanation": "Fires when concrete numbers are plugged into a formula or equation to evaluate or check it, in step-by-step math work such as \"f(2) = 2-5\", \"Check Eq 1: $2(1) + 2 = 4$\" or \"RHS: $-17/7 + 5$\". The strongest tokens are the closing parenthesis after a substituted number, as in \"(1)\" or \"(3)\", the \"=\" right after an evaluated function such as s(t(3)), and the \":\" or \"$\" that opens a numeric check after \"RHS\", \"Eq 2\" or \"Term 1\". Numeric substitution is what decides it: the same syntax with letter variables does not fire it, and neither does ordinary prose.",
+   "move_on": 0,
+   "reconsider": 2
+  },
+  {
+   "id": "r022",
+   "nid": 20579,
+   "name": "L19.mlp.2659",
+   "explanation": "Fires on words that name a virus or viral material, such as \"virus\", \"viral\", \"HBV\" (strongest on the V), \"capsid\", \"bacteriophage\", \"P22\" and \"SARS-CoV-2\". It also fires on the grammar words just before them (\"the\", \"of\", \"an\", \"without\", \"encapsulate\"), mostly in phrases that describe a virus's parts: its genome, protein shell, capsid, spike protein or RNA. The virology context decides it: activation builds through molecular-biology text about viral structure and is strongest on the head noun \"virus\"/\"viral\" or the virus name.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r023",
+   "nid": 5497,
+   "name": "L15.mlp.1913",
+   "explanation": "The word piece \"equ\" or \"Equ\" at the start of a word, in any capitalization (equine, Equally, Equipped, Equations, equimolecular, Equitable, equivocate). The next pieces (\"ally\", \"im\", \"in\") are weaker. It also fires on the Japanese 等 (\"equal\"), so the token's spelling and its equal/equi- meaning decide the activation, whatever the surrounding context or language.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r024",
+   "nid": 20512,
+   "name": "L19.mlp.2592",
+   "explanation": "Fires on the preposition–article contraction token in Spanish, Portuguese and French text: \"al\" (Spanish), \"ao\"/\"no\" (Portuguese) and \"au\" (French), especially in fixed phrases such as \"al mercado\", \"al aire libre\", \"ao mesmo tempo\", \"ao melhor preço\" and \"au sein de\". It also fires on the \"al\" piece at the start of Spanish words (al|borota, al|cohólica, al|bedrío, al|fa), so the token form matters more than meaning. The text must be in a Romance language; other contractions such as \"del\", \"do\" and \"aos\" fire only weakly, and English text does not fire it.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r025",
+   "nid": 21404,
+   "name": "L19.mlp.3484",
+   "explanation": "Also fires on stem fragments of split words that need a predictable ending, but on a different set of words: Hindi 'देखरे|ख' (supervision), Russian 'пожерт|вовать/вование' (donate), Japanese '受け継/引き継' just before 'ぐ/がれる' (inherit/carry over), and Portuguese 'arran|que'. What decides it is the specific word stem, mostly in Hindi, Russian and Japanese. Complete words and English text stay silent.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r026",
+   "nid": 6175,
+   "name": "L15.mlp.2591",
+   "explanation": "Fires on how-to text about user interfaces where clicking, selecting or tapping an item takes you somewhere. Activation peaks on the purpose or result \"to\" after the action (\"click on it to view\", \"click an entry to see\", \"will lead to a\", \"brought to the\", \"takes the buyer to an item-detail view\"). The following verb and determiner (view/see/open/access, the/its/a) also fire. The click-then-navigate construction decides it; an ordinary \"to\" elsewhere does not fire.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r027",
+   "nid": 19146,
+   "name": "L19.mlp.1226",
+   "explanation": "Fires on the leading digit(s) of a large number in the thousands or tens of thousands, peaking on the digit group just before the thousands comma (\"7\" in \"7,800\", \"10\" in \"10,000\", \"2\" in \"2,500\"). Activation is weaker on the zeros that follow. It also fires on vague magnitude words placed before \"hundred\" or \"thousand\" (\"a few\", \"several\", \"two or three\"). What decides it is that the token sets the size of a large count or amount (steps, dollars, guests, points, feet), whether in ordinary prose or in worked arithmetic. Small numbers and digits that are not leading digits stay quiet.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r028",
+   "nid": 21266,
+   "name": "L19.mlp.3346",
+   "explanation": "Fires on the subject pronoun (it, they, we) in a relative clause that will end in the verb \"serve\", as in \"the communities it serves\", \"the people we serve\", \"Districts We Serve\" or \"Areas we serve\". The pronoun right after a population noun (communities, people, patients, students, districts, areas) carries the peak, and the noun itself is moderately negative. The context decides: an organization or service provider describing whom it serves predicts the upcoming \"serve\", and ordinary pronouns elsewhere do not fire.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r029",
+   "nid": 6933,
+   "name": "L15.mlp.3349",
+   "explanation": "Fires on the words that introduce the trigger or means that sets off an action or a change of state: 'by', 'when', 'with', 'a', 'simply', 'just', 'in response to'. Typical phrases are 'by flashing', 'when an electrical signal is applied', 'with a flick', 'with just a push of a button', 'with a simple touch', 'switched ... by changing the temperature'. The deciding context is a nearby verb of control or activation such as switched on/off, command, unlock, change shape or triggered. The same prepositions in ordinary text do not fire.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r030",
+   "nid": 19693,
+   "name": "L19.mlp.1773",
+   "explanation": "Fires in a model's step-by-step solution of a competition math problem, at phrases that appeal to convention or source, such as \"in these contest math contexts (like AIME, Putnam)\", \"problems come from competitions like AMC or AIME\", \"Standard math convention\", \"assuming standard algebra\" and \"(e.g., Wolfram MathWorld)\". The strongest tokens are \"like\", \"standard\", \"in\", \"e.g.,\" and \"or\" just before a named contest or source. It needs the reasoning context in which the model justifies how to read a term.",
+   "move_on": 0,
+   "reconsider": 2
+  },
+  {
+   "id": "r031",
+   "nid": 6356,
+   "name": "L15.mlp.2772",
+   "explanation": "Fires on the possessive phrase \"the body's\" / \"your body's\" (sometimes \"the skin's\"), peaking on \"body\" and the possessive \"'s\". It continues more weakly onto the words that follow, such as \"natural\", \"healing\", \"response\", \"way\", \"reaction\", \"mechanism\" and \"to\". The context is health or wellness writing that describes the body's own built-in reaction or healing process (\"inflammation is the body's natural response to injury\", \"stimulates the body's natural healing process\"), and that framing decides it: \"body\" without the possessive, or outside this framing, fires only weakly.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r032",
+   "nid": 20505,
+   "name": "L19.mlp.2585",
+   "explanation": "Fires very strongly on \"point\" and \"of\" in the fixed phrase \"first/primary point of contact\" (also \"point of communication\" and \"point of interaction\"), with weaker activation on the \"first\"/\"the\" before it and on \"contact\" after it. It is driven by that phrase, usually in job ads, organisational descriptions or privacy notices. Uses of \"point\" outside this idiom, such as geometric points, do not fire this pole.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r033",
+   "nid": 6862,
+   "name": "L15.mlp.3278",
+   "explanation": "Fires on words that state the task or goal at the start of a problem statement. In reasoning traces this is the colon after \"Goal\" (\"Goal: Find ...\"), \"looking\" in \"We are looking for\", and \"To\" opening a final answer after </think>. A similar label-colon in ordinary web text also fires it, e.g. \"Problem:\" in a profile and an opening quote mark before a task phrase. The token pattern decides: a label or phrase that introduces what must be found or done.",
+   "move_on": 1,
+   "reconsider": 0
+  },
+  {
+   "id": "r034",
+   "nid": 3729,
+   "name": "L15.mlp.145",
+   "explanation": "Fires on the emphasized word \"not\" in the phrase \"It does *not* say/state/specify/ask/imply…\", written while a model rereads a math or word problem to pin down what the problem statement does and doesn't say. The \"not\" carries nearly all of the activation. Weaker activation lands on later emphasized words such as *first* or *all*, and on the opening of a quoted alternative wording (\"the farmer lost…\"). The trigger depends on the context: careful step-by-step reading of a problem's wording. An ordinary \"does not\" in prose without that problem-reading frame should not fire it.",
+   "move_on": 0,
+   "reconsider": 3
+  },
+  {
+   "id": "r035",
+   "nid": 20711,
+   "name": "L19.mlp.2791",
+   "explanation": "Fires on the result of an addition chain with larger addends (two-digit terms like \"+ 27 + 6 + 12\", \"+10+20+44+66\") whose total is three digits, roughly 115–200 (e.g. \"= 180\", \"\\boxed{165}\", \"=200\", \"= 144\"). It peaks on the result number or on the \"=\" before it. It is the mirror of the positive pole: the same sum-then-equals format, but with a large total instead of a small two-digit one.",
+   "move_on": 1,
+   "reconsider": 0
+  },
+  {
+   "id": "r036",
+   "nid": 18519,
+   "name": "L19.mlp.599",
+   "explanation": "Fires on the last word or word piece of a phrase inside quotation marks (titles, nicknames, coined terms, quoted words), i.e. the token just before the closing quote, where the quoted span is expected to end. It works with any quote style («», “”, ‘’, '') and in any language (Russian «Слова о полку Игореве», English 'We're Not Gonna Take It', German, Portuguese). The quote context decides: earlier tokens inside the span fire weakly and the same words outside quotes do not fire.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r037",
+   "nid": 3937,
+   "name": "L15.mlp.353",
+   "explanation": "Fires on the last token of a first clause, usually the comma (e.g. \"4 are babies,\", \"cost 5 cents a minute,\", \"whole milk\"), just before \"while\" introduces a contrasting parallel clause. This shows up mostly in quoted math word problems that compare two groups or quantities, and sometimes in ordinary prose (\"handled correctly while also\"). A weaker second pattern fires on the first digit of the last term in a math expression, such as \"[60]\" in \"20% + 20% + 60%\", \"1[6]1\", or the last entry of a vector or coordinate.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r038",
+   "nid": 5139,
+   "name": "L15.mlp.1555",
+   "explanation": "Fires on a word-piece ending in \"w\" right after a consonant (kw, gw, hw, lw, dw, tw, bw, rw, chw) in the middle of a rare proper name, such as Thekw|ini, Kikw|ete, Chikw|ado, Helw|ani, Cordw|ainer, Gw|aze or Westerw|elles. Most of these are African, especially Bantu, names, though Korean, Polish, Indonesian, Hindi and German names also fire it. What decides it is the consonant+w fragment inside an unusual name. Ordinary English words with w, and a w at the start of a common word, do not fire it.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r039",
+   "nid": 4751,
+   "name": "L15.mlp.1167",
+   "explanation": "Fires strongly on the second character of a two-character Chinese/Japanese coordinate compound made of a paired opposite or category pair: 上下, 左右, 甲乙, 陸海, 春秋, 春冬, 紅白, 前后, and on a number pair like 8、9. The token-level trigger is the closing character that completes the pair (often followed by a classifier such as 巻/手/季/兩). It needs CJK text and stays silent on English.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r040",
+   "nid": 18815,
+   "name": "L19.mlp.895",
+   "explanation": "Fires on the word just before an expected timing word like 'late', 'early', 'earlier' or 'faster', and is strongest on 'too' in 'it's too late' and 'never too late/early' (including the title 'Before It's Too Late'). Weaker marks fall on words that lead up to that slot: 'never', 'it's', 'a little', 'a bit' before 'earlier/faster', 'wake up', 'close earlier or'. Context decides: 'too' needs a timing frame (it's/never/before it's), so 'too much' or 'too big' should not fire it.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r041",
+   "nid": 18213,
+   "name": "L19.mlp.293",
+   "explanation": "Fires in LaTeX or $-delimited math on two-letter point or segment names like $AC$, $BD$ and $\\overline{BD}$, and on arc names like $AK$. It peaks on the 'and' that joins two segment names and on the '$' or '\\overline{' before the second name (for example 'diagonals $AC$ and $BD$'). It also fires on the '1' in denominators like '1-zk' and '1-zw' and on 'tu' in a fraction's denominator. Geometry or algebra context with multi-letter variable names is what decides it; ordinary prose gives nothing.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r042",
+   "nid": 6379,
+   "name": "L15.mlp.2795",
+   "explanation": "Fires on the word that makes the contrast in the second half of a matched pair. That word replaces or opposes an earlier counterpart, often right before 'one', 'other' or a repeated noun. Examples: 'a positive diagnosis and a negative one', 'not as a feminine name but as a masculine one', 'one holds... and the other', 'tenths... hundredths digit', '8 hour shifts... like 16 hours', 'ein sportliches Problem, kein ärztliches', 'P2 e não a P1', 'limiting beliefs for liberating truths'. What decides it is a parallel structure set up earlier, and this works in many languages.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r043",
+   "nid": 4662,
+   "name": "L15.mlp.1078",
+   "explanation": "Fires on a noun that names one portion or segment of a larger whole, such as side, part, phase, line (of work), level, round, field or Chinese 代 (generation), when a determiner or ordinal picks it out: \"this side\", \"my side\", \"the second part\", \"each side\", \"the other side\", \"this line\", 這一代. The noun itself carries most of the activation, and the \"of\" right after it also fires (\"side of the family\", \"line of business\"). It works in both prose and math step-by-step text; the same nouns without the partitioning determiner, or in non-partitive senses, stay weak.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r044",
+   "nid": 4179,
+   "name": "L15.mlp.595",
+   "explanation": "Fires strongly and selectively on the '$' that opens an inline math variable when a new variable or substitution is being introduced in a math solution. It is strongest right after 'Let', as in 'Let $u = x+2$', 'Let $S = x+y$' or 'Let $E = ...'; the word 'Let' itself is also strongly negative. It also fires more weakly on '$' after a defining noun, as in 'a number $d$ such that'. The defining context decides, so a '$' that just continues an existing equation does not fire.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r045",
+   "nid": 5336,
+   "name": "L15.mlp.1752",
+   "explanation": "Fires on technical thermodynamics and refrigeration vocabulary, such as \"Refrigerant\", \"refrigerant\", \"compressor\", \"thermodynamics\", \"ideal gas\", isothermal or adiabatic expansion, refrigerant codes like HFC-134a, and \"free energy\" (also in Arabic). It is strongest on the key term, and nearby words in a physics or HVAC passage carry weaker activation. The engineering or physics heat-transfer topic decides it, not the everyday heating found in cooking.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r046",
+   "nid": 5072,
+   "name": "L15.mlp.1488",
+   "explanation": "Fires on the word-start piece \"sens\"/\"Sens\"/\"Сен\" (Latin root sens-/sense, as in sense, senseless, sensing, sensation, sensitive, sensory, sensual/sensuous, Sensibo, Indonesian sensasi, Russian сенсационная). The activation sits almost entirely on that first piece, and later pieces such as -ing, -it, -ory or \"of\" get only small amounts. It works in any language or topic, so the token decides: words like \"census\" or \"essence\", where the letters are not the start of the root, should not fire it.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r047",
+   "nid": 3980,
+   "name": "L15.mlp.396",
+   "explanation": "Fires at the start of a later item in an enumerated sequence. Its strongest token is the connector or number just before a list marker, such as \"and\" in \"a) X, and b) Y\", the space or number after \"Step\", \"Third,\" or \"Sixth,\", or a newline before the next section or item (\"VI.\", \"E)\", \"(5)\"). It is driven by being partway through an explicit list or count of reasons, steps or sections, not by the token's identity.",
+   "move_on": 1,
+   "reconsider": 0
+  },
+  {
+   "id": "r048",
+   "nid": 6041,
+   "name": "L15.mlp.2457",
+   "explanation": "Fires on \"know\" or \"Knowing\" when the phrase is about certainty or predictability: knowing ahead of time exactly what you will pay or what will happen, as in \"you'll know exactly how much\", \"Knowing the price\" or \"they like to know what will happen next\". Nearby words get weaker activation (\"exactly\", \"precisely\", \"upfront\", \"you\", \"means\", \"into the predictable\", \"stability and predictability\"). Context decides: it fires mainly in text praising fixed rates, flat pricing, routines or reassurance, and a \"know\" with no sense of foreseeable outcomes should fire weakly.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r049",
+   "nid": 19932,
+   "name": "L19.mlp.2012",
+   "explanation": "Fires on words for a literal repeating cycle or periodic recurrence: \"cycle\"/\"cycles\", \"cyc\"+\"lical\", \"cycled\", \"pattern\" right before \"repeats\", and \"full\"/\"a\" before \"rotation\"/\"cycle\". Weaker activation spreads to the words around them (\"repeats\", \"again\", \"closes\", \"complete rotation\"). This happens in any topic (astrology, physics, math periodicity, life cycles, markets). The meaning (something that comes back to its start and repeats) decides it, not the document type.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r050",
+   "nid": 6035,
+   "name": "L15.mlp.2451",
+   "explanation": "Fires on a preposition right after a phrase that responds to something or compares with it: \"with\" in \"As with\" (\"as with most pets\", \"As with all AI tools\") and in \"agree with\"; \"to\" in \"answered yes/no to\"; \"of\" in \"can be said of\"; and also \"seen\" in \"I've already seen it\". The preceding stance or comparison phrase decides the firing, not the topic. Following words such as \"the\" or \"first\" in that same object phrase fire weaker; plain spatial or directional prepositions do not fire.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r051",
+   "nid": 18981,
+   "name": "L19.mlp.1061",
+   "explanation": "Fires most strongly on the word \"the\" right before an ordinal or index number, as in \"the 32nd state\", \"the 2007th square\", \"the 25th time\", \"the 15th term\" and \"the $100^{th}$\". Weaker readings land on the digits, \"th\" suffixes and \"^{\" that follow. The same thing happens on other tokens just before an index or exponent value: \"6^{1999}\", \"\\\\omega^{12}\", \"Last term:\", and Japanese \"12月31日は365（日目）\". This is common in math problem-solving, but it also shows up in factual prose.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r052",
+   "nid": 4287,
+   "name": "L15.mlp.703",
+   "explanation": "Fires on a head noun or pronoun just before a restrictive relative clause starts, as if predicting that a following that/who/which/where will add a defining description. Typical heads are generic plurals or indefinite pronouns used as the complement of an evaluative or definitional statement: \"tools ... ones\", \"books\", \"someone\", \"one\", \"those\", \"environments\", \"situations\". It also fires on a comma right before \"which\"/\"in which\". The deciding factor is the syntax: a noun or pronoun whose meaning is open and still needs a restrictive modifier. A noun that ends the clause, or one already fully specified (for example \"the one that offers\" in ordinary narration), fires only weakly or not at all.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r053",
+   "nid": 6883,
+   "name": "L15.mlp.3299",
+   "explanation": "Fires on Chinese \"在\" right after a posture or placement verb: 坐在, 放在, 倒在, 掉在, 留在 (sit at, put on, pour into, fall into, stay at). These mean \"(verb) at/on/in [a place]\", and the activation sits on 在, just before the location noun. Both simplified and traditional Chinese text trigger it; 在 used alone, without such a verb, is not shown firing.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r054",
+   "nid": 21039,
+   "name": "L19.mlp.3119",
+   "explanation": "Fires on function words, especially \"to\", \"the\", \"and\", \"as\", \"a\" and commas, when they come right before a term for a church office, rite or sacrament. Typical frames are \"ordained to the [Diaconate/Priesthood]\", \"ordained deacon and priest\", \"the presiding priest\", \"pastors and bishops\", \"such as First Confession, First Communion\", and \"after the service/Mass\". Ecclesiastical context (ordination, clergy hierarchy, liturgy, also in Portuguese) is what decides it: the peak lands on the connector just before the clerical noun is expected, while the clerical nouns themselves fire only moderately and the same function words in secular text stay silent.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r055",
+   "nid": 18395,
+   "name": "L19.mlp.475",
+   "explanation": "Fires on the verb-stem piece of a past participle used as an adjective or relative modifier in non-English text, mostly French, Russian and Arabic. Examples are 'attend' in attendus, 'concern' in concernées, 'affect' in affectées, 'рон' in затронутых, 'упомя' in упомянутых, 'най' in найденных and 'مذك' in المذكورتين. The peak sits on the stem just before the participle ending, and the ending itself is weaker. What decides it is the token-level participle morphology in an inflected language. English participles do not fire it.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r056",
+   "nid": 18435,
+   "name": "L19.mlp.515",
+   "explanation": "Fires on the token just before a deletion or erasure word is expected, in lists of edit or data operations such as \"create, modify, or [delete]\", \"access, update, correct, and [request deletion]\" or \"rectification ou la [suppression]\". The peak usually falls on the connector or article right before the deletion verb or noun (\"or\", \"and\", \",\", \"la\", \"été\", \"we\", \"hit the\"), so the neuron is predicting that deletion comes next. It works across languages (English, Spanish, French, Portuguese, Chinese) and contexts (privacy-rights notices, software UI instructions, DNA insertion/deletion), and the decisive cue is a preceding list of edit operations that sets up \"delete/erase\" as the next item.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r057",
+   "nid": 5307,
+   "name": "L15.mlp.1723",
+   "explanation": "Fires on the degree word in result clauses of the form \"so ADJ/ADV that\" and \"such (a) N that\": the strongest values fall on \"much\" in \"so much so that\" and \"so much that\", on \"such\" in \"was such that\" or \"such a problem that\", and on \"so\" before an adverb (\"so catastrophically that\"). It also fires on the Spanish equivalent (\"hasta tal punto que\") and on the second \"so\" or the comma in \"so much so,\". The trigger is the intensifier that sets up a coming \"that\" result clause, not \"that\" itself; a plain intensifier (\"she is so great\") fires only weakly.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r058",
+   "nid": 19238,
+   "name": "L19.mlp.1318",
+   "explanation": "Fires on a transitive action verb (or its particle, e.g. 'off', 'out', 'down') whose object is an unwanted substance or problem being dealt with, typically in a purpose or result clause of how-to, cooking, cleaning, medical or service text: 'to catch any spills', 'absorb extra grease', 'dissipate the scent', 'kill off any bacteria', 'manage the bleeding', 'address any underlying issues', 'apologize for any confusion'. The activation sits on the verb or particle itself, and 'to', 'helps', 'allows' or 'and' just before it pick up weaker values. Context decides: the verb must act on something undesirable such as a mess, residue, injury, debt or fault, and the same verbs used neutrally get little or no activation.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r059",
+   "nid": 6973,
+   "name": "L15.mlp.3389",
+   "explanation": "Fires strongly on the token just before a negation that is coming next, because it predicts the negation. Examples are the subject or auxiliary before \"not\"/\"doesn't\"/\"didn't\" (\"will\" in \"has not and will not\", \"We\" in \"We do not warrant\", \"It does NOT\", \"places that didn't\"), the item before \"doesn't\" in digit checks (\"45 doesn't\"), and the \"?\" in a self-check question answered with \"No.\" (\"Is there a constraint on x+y?\" followed by \"No.\"). The context that decides is a contrast or denial about to be stated: case checks in step-by-step math reasoning, or legal and warranty disclaimers.",
+   "move_on": 0,
+   "reconsider": 1
+  },
+  {
+   "id": "r060",
+   "nid": 6706,
+   "name": "L15.mlp.3122",
+   "explanation": "Fires on the first word piece of an uppercase or lowercase acronym or initialism that is split into several tokens (AE-C, sar, CL-M, BM-UK-K, mp-fs, AF-SC-ME), with weaker activation on the pieces that follow. It is strongest on obscure, domain-specific abbreviations used without being spelled out nearby, as in regulatory, medical, government, insurance and policy text. Whether the token is the start of an unfamiliar abbreviation matters more than the topic, and ordinary words do not fire it.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r061",
+   "nid": 19936,
+   "name": "L19.mlp.2016",
+   "explanation": "Fires on the word just before 'to' in fixed English infinitive expressions: 'not [to mention]', 'so [to speak]', 'getting [to know]', 'surprised [to see]', 'interesting [to see]', 'So good [to see you]'. The activation sits on the lead-in word (not/so/getting/surprised/interesting/good), with weaker marks on 'to' itself. The idiom has to be a set phrase that predicts 'to' plus a verb, often 'see', 'know' or 'mention'; ordinary uses of 'to' do not fire it.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r062",
+   "nid": 18113,
+   "name": "L19.mlp.193",
+   "explanation": "Fires very strongly on the item-number digit (`1`, `2`) of a numbered list written as `N.  ` that starts an indented line in a structured worked solution. Examples include `1.  $49$`, `2.  Apples: $25`, and `1.  Determine daily consumption...`; the newline and indentation spaces just before it are also negative. Context decides: it needs the step-by-step breakdown of a math or word problem, often below headings like `*   Calculation:` or `**Items bought:**`, not an ordinary numbered list in prose.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r063",
+   "nid": 5927,
+   "name": "L15.mlp.2343",
+   "explanation": "Fires right after a general algebraic identity/formula is stated (e.g. \"(a-b)(a+b) = a^2 - b^2$.\", binomial cube, tan addition, sum-of-squares formula), peaking on the closing \"$.\" and continuing on the newline/bullet/indent and on \"Here $a = ...\" where the formula's letters are assigned the problem's values. Weaker on a verification aside like \"? Yes, if we choose\". Deciding factor: a general template formula followed by its instantiation.",
+   "move_on": 0,
+   "reconsider": 1
+  },
+  {
+   "id": "r064",
+   "nid": 20167,
+   "name": "L19.mlp.2247",
+   "explanation": "Fires on tokens that point toward a coming mention of the self/ego as a philosophical or spiritual idea, in text about Buddhism, meditation, nondual mysticism or psychology. The peak comes on the opening quotation mark just before a quoted \"I\" or 'selfless' (e.g. the \"I\" that refuses, no `I' involved, «Я»), and it also fires on lead-ins like \"without\", \"sense of\", \"the ego\", \"loss of\", \"no\" just before self/I. The context decides: the plain pronoun I or the word self in ordinary prose does not fire it.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r065",
+   "nid": 4018,
+   "name": "L15.mlp.434",
+   "explanation": "Fires on the noun-phrase frame that introduces an abstract quality noun, above all \"sense\" (and \"of\") in \"a sense of X\" after verbs like maintaining, cultivate, restore or exuding (\"a sense of balance/sophistication/camaraderie\"). Activation carries on through \"and\" and the abstract noun that follows. It also fires on similar frames such as \"demonstrates a commitment to\", \"is their flexibility\" and Portuguese \"pela\" before an abstract noun. What decides it is the position where an abstract quality noun, not an adjective, is expected, and it is common in promotional or descriptive prose.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r066",
+   "nid": 19963,
+   "name": "L19.mlp.2043",
+   "explanation": "Mainly fires on the type-expectation words inside PHP error or changelog messages, such as \"expects parameter 2 to **be** string, object given\", \"value of **type** bool\", \"must be **an** object\" and \"property on **array**\". It peaks on \"be\" and \"parameter\" in 'Warning: … expects parameter N to be …' lines, and it also lights up on PHP/Drupal code where a function call passes array arguments (theme('x', array(... =>))). Separately, it fires weakly on the middle character of fixed Chinese four-character idioms (不成[比例], 體無完膚, 一語成讖) and on mid-name word pieces (LeL|acheur, De L|igt), which looks like predicting a fixed continuation.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r067",
+   "nid": 4451,
+   "name": "L15.mlp.867",
+   "explanation": "Fires on a demonstrative determiner (\"these\", \"this\", \"those\") that refers back to animals or other things already mentioned and is followed by an admiring or descriptive adjective plus a noun such as \"creatures\", \"birds\", \"fish\" or \"critters\" (\"these majestic creatures\", \"those annoying mice\"). The determiner carries the peak. The adjective and noun, and verbs or prepositions just before the phrase (\"appreciation for\", \"encounter with\", \"safety of\"), get weaker activation. The context decides: it is usually wildlife, travel or pet writing that refers back to the animals with an evaluative epithet, and a plain \"these\" in ordinary text stays near zero.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r068",
+   "nid": 4116,
+   "name": "L15.mlp.532",
+   "explanation": "Fires on the first subword of a capitalized name or label term in running text, especially a brand, organization or place name split into pieces (Sch|enectady, Click|Funnels, Practice|Fuel, CA|USE, SF 1408). It also fires on enumerating labels followed by a number, such as \"Pathway 2\", \"Scenario 2\", \"Choice 2\" and \"Amendment 1\". The strongest values land on the opening capitalized piece. Lowercase common words fire only weakly.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r069",
+   "nid": 21078,
+   "name": "L19.mlp.3158",
+   "explanation": "Fires on the first word-piece of a split German word, where the piece is an unfinished stem that usually contains or ends in \"sch\". Examples are unersch(öpflich), zweigescho(ßig), abgeschn(itten), schn(ell), scho(ckiert), ersch(ossen), uneingeschr(änkt), sch(rittweise) and sch(licht), plus a few others such as vern(achlässigt). Two things must both hold: the token is a word fragment that the next pieces complete, and the text is German. English text and whole-word tokens stay quiet.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r070",
+   "nid": 20428,
+   "name": "L19.mlp.2508",
+   "explanation": "Fires on text about chip and digital-hardware design, such as ASIC, FPGA, Xilinx, RTL, HDL/VHDL, CMOS mixed-signal integrated circuits, reconfigurable hardware, adders and multiplexers, and IP blocks on a chip. The strongest peaks fall on the key domain words ('specific' in 'application-specific', 'reconfigurable', 'signal', 'RTL', 'FPGA', 'Xilinx'). Once that context is set, ordinary words and commas that follow also light up ('form', 'or', 'and', 'in', 'to'). The semiconductor/EDA topic decides firing; the same function words in unrelated text stay silent.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r071",
+   "nid": 19393,
+   "name": "L19.mlp.1473",
+   "explanation": "Fires on a quantity or degree adjective that comes right before a measure noun in a \"[adj] amounts/levels/quantities/numbers of X\" phrase. The strongest triggers are \"varying\", \"vast\", \"large\", \"increasing\", \"higher\" and \"significant\", as in \"contains varying quantities of\", \"vast amounts of energy\" and \"large losses of fluids\". The activation sits on the adjective, which is predicted from verbs like contain, consume, require, absorb or exposed to in expository prose about substances or resources. The same adjectives in other uses, such as \"largest\" or \"high level\" outside this frame, stay quiet.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r072",
+   "nid": 21145,
+   "name": "L19.mlp.3225",
+   "explanation": "Fires on the first token of words meaning nerve or neuron: \"ne\"/\"neu\" in neuro-/neuron/neocortex, \"nerve\", \"neural\", Russian \"ней\" and Chinese \"神经\". It works across languages, and the peak falls on the first piece of the word. It is strongest when nearby text is about the brain or nervous system, but the token decides: it even fires on \"nerve\"-racking and on Russian \"ней\" in нейтрофильных (neutrophil). Ordinary words such as fiber, cells or union don't fire.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r073",
+   "nid": 20927,
+   "name": "L19.mlp.3007",
+   "explanation": "Fires on words that come right before a static relative-position or direction word. In Asymptote label(...) code it peaks on the comma after the point name, just before a compass direction such as NE, SE, SW or E (e.g. label(\"$C$\", C, SE)). In prose it fires on \"to the\" / \"to its\" in phrases like \"bordered by Montana to the north\" or \"the digit to its left\". The deciding factor is an upcoming placement or orientation term that describes where something sits, not motion. Geometry diagram code is the dominant setting.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r074",
+   "nid": 18611,
+   "name": "L19.mlp.691",
+   "explanation": "Fires on the verb, article or modifier that comes right before \"value\" or an assigned quantity in math-problem wording. The strongest tokens are \"possible\" in \"smallest/largest/minimum/maximum possible value\", \"the\" in \"find the value\", \"take\" in \"take on the value\", \"smaller\" in \"the smaller value\" and \"a specific\" in \"assigns a specific value\". It also fires on \"with\" in \"replace every missing data point with\". The context is solving for an extremal or specific value of a variable, mostly in math solutions or step-by-step reasoning. Activation peaks on the word that predicts \"value\", while the word \"value\" itself fires less.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r075",
+   "nid": 4643,
+   "name": "L15.mlp.1059",
+   "explanation": "Fires on the word \"color\" (US spelling), and much more weakly on \"colour\" or the \"-ings\" in \"colorings\". It fires on every sense of the word: hue (\"color palette\", \"color gradient\"), flavor or detail (\"bits of color\", \"cautionary color\"), musical tone, \"color guard\" and \"color barrier\". The token itself decides this, and the surrounding context hardly matters.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r076",
+   "nid": 6013,
+   "name": "L15.mlp.2429",
+   "explanation": "Fires on the name of a field, discipline, technology, sport or practice (e.g. \"Audiology\", \"VR\", \"lo-fi\", \"e-commerce\", \"宗教人類學\", \"golf\") when it is the subject of a story about how it developed over time. It peaks on the field noun and on the verb right after it (\"has\", \"grew\", \"continues to\", \"evolved\", \"得以發展\"). The context decides: the text must narrate growth, evolution, progress or a peak (\"as the field of X progressed\", \"X has evolved over the years\", \"X reached its peak\"), and the same nouns in ordinary descriptive use stay quiet.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r077",
+   "nid": 18590,
+   "name": "L19.mlp.670",
+   "explanation": "Fires on the copula ('s or is) in \"that's\", \"that is\" or \"this is\" when the demonstrative points back to the preceding clause as an explanation or confirmation. This happens most often after \"because\" or in a reply such as \"Yes, that's\", and the copula is usually followed by \"what…\", \"the way…\", \"where…\" or \"the standard…\". The peak is on 's/is, with weaker activation on 'that'/'this'. A plain \"that is\" that doesn't refer back to the previous clause shouldn't fire it.",
+   "move_on": 1,
+   "reconsider": 0
+  },
+  {
+   "id": "r078",
+   "nid": 6146,
+   "name": "L15.mlp.2562",
+   "explanation": "Fires on the verbs \"succeed\" and \"fail\" in all their forms (succeed/succeeds/succeeded/succeeding, fail/failed), at about the same strength for both. It also fires on the \"-cess\" piece of misspelled or split words like \"successfully\" or \"sucession\". The word itself is what matters: it works in any topic (business, politics, personal stories), and a little activation carries onto a following \"in\".",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r079",
+   "nid": 4661,
+   "name": "L15.mlp.1077",
+   "explanation": "Fires on the uppercase token \"IP\" whatever it means: intellectual property (IP department, IP costs), IP address/IP VPN, the IP in IPA beer, IPBES, IPFS and IPG. The token itself decides, not the topic. It also fires more weakly on related intellectual-property words such as \"patent\" (most strongly in \"patent portfolios\") and on the final characters of CJK words meaning intellectual property or knowledge (知识产权 → 权, 知恵袋 → 知).",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r080",
+   "nid": 5539,
+   "name": "L15.mlp.1955",
+   "explanation": "Fires on the word \"catch\" and its forms (caught, catching, catchin') in any sense, and fires hardest on the token \"catch\"/\"caught\" itself. Typical uses are idioms such as catch-all, catch 22, catch up/caught up with, caught on, caught my eye and catchphrase, but literal uses like catching fish also fire it. The word itself decides it, and topic doesn't matter. Synonyms like \"grab\" or \"seize\" shouldn't fire it.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r081",
+   "nid": 21014,
+   "name": "L19.mlp.3094",
+   "explanation": "Fires on \"or\", commas and \"and\" (also German \"oder\") that link body postures in a list of options, as in \"sitting or standing\", \"lie or sit\" or \"kneel, bend, and lift\". The strongest values fall on the connector right after the first posture word. Context decides: this happens in instructions or general statements (medical procedures, exercise, meditation, job requirements) that give posture as a choice or condition, not in narrative scenes.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r082",
+   "nid": 6859,
+   "name": "L15.mlp.3275",
+   "explanation": "Fires on the word or symbol that introduces the lower bound of a range or interval, and on the opening token of that bound. Examples are 'between', 'ranges from', 'implies', 'is equivalent to', an opening '[' or '$', and the first number or minus sign in phrases like 'between -1 and 1', 'from 0 to 1', '-B \\le A \\le B' and '[-1, 1]'. What decides it is the context: a two-sided bound with a lower and an upper value is being stated, usually in math (absolute-value inequalities, sine and cosine ranges, integer ranges), though it also works in prose like 'scale from 0 to 1'. The upper bound and the word 'and' do not fire it.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r083",
+   "nid": 5016,
+   "name": "L15.mlp.1432",
+   "explanation": "Fires on the stem \"pract\" in practice, practical, practically, practising, practitioner and practicing, in any capitalization. The strongest value lands on the \"act\" piece when the word is split as \"Pr\"+\"act\", or on a single \"Pract\"/\"pract\"/\"PRACT\" token, and the following suffix (\"icing\", \"ically\", \"itioners\", \"ICAL\") stays strongly negative but weaker. The token pattern alone decides it, regardless of topic, though it is strongest at the start of a sentence; whole-word forms like \"practices\" or \"Practical\" and similar \"Pr\" words like \"Princeton\" fire only moderately.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r084",
+   "nid": 5192,
+   "name": "L15.mlp.1608",
+   "explanation": "Fires on words that refer to a married or romantic couple as a unit in biographical or celebrity-profile writing. The peaks are on \"marriage\" (\"years of marriage\", \"united in marriage\"), \"couple\" and \"The\" in \"The couple has…\", \"married\", and \"they\"/\"and\" right after the text says two people met, dated, proposed or married. The context decides: earlier text has to set up a spouse or partner relationship, and the activation then spreads across the following clause about their life together (children, years together, wedding date). The same words used for things that aren't couples should stay weak.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r085",
+   "nid": 5541,
+   "name": "L15.mlp.1957",
+   "explanation": "Fires on the token \"nan\"/\"Nan\" used as the first piece of a word or name, in any capitalization and language: Nano-/nano- (nanoscale, Nanosolar, nanodegree, nanomaterials), names like Nanak, Nanatsu, Nansemond, Nanakuli, Nan Goldin, Indonesian \"nanah\" (pus) and \"Luhak Nan Tigo\". It also fires on Chinese 納 in 納米/納諾 (nano). The token's form decides it and the topic does not matter; other prefixes such as \"non\" do not fire it.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r086",
+   "nid": 4704,
+   "name": "L15.mlp.1120",
+   "explanation": "Fires on the word piece \"book\"/\"Book\" at the start of a word, whatever it means: the object (book pages, bookstores, bookshelves), compounds (bookended, bookkeepers, bookies, bookable), and names (slot games \"Book of Ra\" or \"Book of Dead\", the film \"Booksmart\"). The token itself decides this, and topic does not matter. A following \"of\" or \"s\" gets only a weak echo, and other words about reading or literature do not fire.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r087",
+   "nid": 20960,
+   "name": "L19.mlp.3040",
+   "explanation": "Fires on the relative pronoun 'that' (peak) inside the idiom 'the first thing/name/place/thought that comes to mind / popped into my head / caught our eye / strikes me', with weaker activation on the head noun before it ('thing', 'name', 'players') and on the verb after it ('comes', 'popped', 'to'). The context that decides it is a 'first/one [noun] that' phrase setting up a spontaneous mental association. Equivalent phrases in other languages also fire, e.g. German 'Mir fällt nichts ein' and Russian 'Первое, что бросается в глаза'; a plain 'the thing that' with no sense of something coming to mind should not fire.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r088",
+   "nid": 5932,
+   "name": "L15.mlp.2348",
+   "explanation": "In Chinese text, fires on the token immediately after a light verb: 'receive' (得到 or 得到了) or 'make' (作了, 做了, 作出了 or 做出). That token is the nominalized verb or its modifier, e.g. 得到了[改善], 得到[体现], 作出了[总结], 做出[一定的]调整. The light-verb slot decides it, not the meaning of the following word; there is weaker secondary firing on the 的 adjective inside these phrases (真正的, 进一步的).",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r089",
+   "nid": 4340,
+   "name": "L15.mlp.756",
+   "explanation": "Fires on a word that names a type of business, product or industry, often an acronym or the first part of a compound category noun: \"fast\" in fast food, \"IP\" security camera, \"REIT\", \"DMP\", \"SaaS\" app, \"online\" retailer, \"book\"maker, \"internet\" casino, and the hotel brand Relais & Châteaux. The context is commercial or descriptive text that classifies a company, product or venue. The strongest activation sits on the category-defining modifier, not on the head noun that follows it.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r090",
+   "nid": 21427,
+   "name": "L19.mlp.3507",
+   "explanation": "Fires on text about turning code into machine-level form or describing low-level hardware. The strongest tokens are \"into\" / \"a machine-readable\" after \"compile/translate\", \"compiled to\" GLSL, \"x86 assembly\", the colon after ISA, \"Registers\", \"memory model\", CISC, and HDL lists (\"such as VHDL or\"). The computing context decides: the words \"into\" or \"to\" fire strongly only when they come after a compiler or translation verb that points at machine code, assembly or hardware.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r091",
+   "nid": 20934,
+   "name": "L19.mlp.3014",
+   "explanation": "Fires on the direct object that comes right after a form of the verb \"put\" (put/puts/putting), most strongly on object pronouns (you, me, us, them, myself) as in \"puts you in control\" or \"put us at risk\". The verb itself and the particle or preposition after the object (in, up, back, right) fire more weakly. The deciding factor is the token position, the object slot of a causative \"put X in/at/into a state or position\" frame, and it carries over to French \"mis\" (\"mis-à-jour\").",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r092",
+   "nid": 5289,
+   "name": "L15.mlp.1705",
+   "explanation": "Fires sharply on the auxiliary \"being\" in progressive passive constructions such as \"is (currently) being\" or \"are being\" followed by a past participle (\"being tested\", \"being used\", \"being funded\"). It also fires on the Chinese passive marker 被, so the deciding feature is a word that marks the passive voice, not the topic. Plain \"being\" outside a passive (\"human being\") should not fire it.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r093",
+   "nid": 18689,
+   "name": "L19.mlp.769",
+   "explanation": "Fires in math or physics explanations when the text names the governing law, theorem or problem type behind a step. Activation peaks on the connective that introduces the classification: \"is called\" (Hooke's law), \"According to\" (the first law of thermodynamics), \"This is a simple rate problem\", \"using Pythagoras' theorem\", \"In physics\", \"If it were continuous growth\". The token-level cue (called / according to / is a / using / In) only counts when it leads into the name of a principle or category, as opposed to a specific quantity.",
+   "move_on": 1,
+   "reconsider": 0
+  },
+  {
+   "id": "r094",
+   "nid": 6906,
+   "name": "L15.mlp.3322",
+   "explanation": "Fires on prepositions, articles and conjunctions inside phrases about seeking, reaching or turning toward a spiritual or abstract goal. Examples are 'come to the knowledge of the truth', 'win men to the Lord', 'astray from the pulpit', 'not after Christ', 'search of the Law', 'align with a higher purpose', 'searching for answers' and 'knowledge or insight'. The peak is on the function word (of/to/the/after/with/for/or) right after a verb or noun of seeking or knowing. The context decides: it needs a religious or spiritual text about enlightenment, truth or guidance.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r095",
+   "nid": 20897,
+   "name": "L19.mlp.2977",
+   "explanation": "Fires on technical, explanatory text about how signals are transmitted and received: satellites, satellite dishes, antennas, broadcast towers, GPS, Starlink and satellite radio. The activation is spread densely over almost every token in these descriptions, and it peaks on function words and frame words (\"are\", \"by\", \"of\", \"a\", \"from\", \"or\", \"special\", \"traditional\", \"broadcast\", \"satellite\") inside definitional sentences like \"X operates by broadcasting signals from satellites... which are received by special receivers\". What decides it is the context of signal and telecom infrastructure, not any single word.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r096",
+   "nid": 20758,
+   "name": "L19.mlp.2838",
+   "explanation": "Fires on a preposition that introduces a cause or reason right after a verb or adjective: \"par\" in French (\"par déférence\", \"par excès\"), English \"through misuse/ignorance\", \"by mistake\", \"for some reason\", \"termination for non-payment\", and \"out of wedlock\". The deciding context is that the next phrase gives a reason, manner or cause rather than a place. It works in both English and French, with weaker activation on the following \"of\" or \"or\".",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r097",
+   "nid": 6052,
+   "name": "L15.mlp.2468",
+   "explanation": "Fires on the verb \"pay\" in any form (pay, paying, pays, Pay, Paying) and in any sense: money (paying with cash, pay-per-view, pay day), idioms (pay it forward, pay attention, pay homage, it pays to). The word itself is what matters, not the topic. Weaker spillover lands on the next token, e.g. \"it\" in \"paying it forward\", \"our\" in \"pay our debts\" and \"out\" in \"pay out\".",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r098",
+   "nid": 6914,
+   "name": "L15.mlp.3330",
+   "explanation": "Fires on the commas and conjunctions (and, y, e, 和) that separate items in a list of groups of people, such as athletes, coaches, fans, parents, dancers, choreographers, players and staff. The strongest values fall on the separator right after a people noun, and the conjunction before the last item is often strongest. This works across languages (English, Spanish, Portuguese, Chinese) and needs the list to name human groups or roles; a comma in a list of things or ideas should stay weak.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r099",
+   "nid": 18254,
+   "name": "L19.mlp.334",
+   "explanation": "Fires on an acronym in parentheses that directly follows the full name of an organization, program or method, e.g. \"Commission nationale … (CNCCFP)\" or \"Network (MOPAN)\". The opening \"(\" and the first one or two capital-letter pieces carry the strongest activation, which fades toward the end of the acronym. It works in English, French and Portuguese, and it depends on the expanded name coming just before. An acronym that stands alone, without the parentheses and preceding name, fires only weakly.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r100",
+   "nid": 19421,
+   "name": "L19.mlp.1501",
+   "explanation": "Fires strongly on the word \"relation\" itself in many languages: relationship/RELATIONSHIP, relación/relacion, relaciones, relation (French), relationally, and Chinese 关系. The peak is on the \"relation\" stem, with weaker spillover onto following tokens (de, -ship, d'amitié, 如何). The token decides, in any context, though the examples are mostly interpersonal, social or professional relationships.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r101",
+   "nid": 18370,
+   "name": "L19.mlp.450",
+   "explanation": "Probably fires on the token just before a new capitalized name or label begins, with the evidence scattered. Examples are a function-like label before a parenthesized name (\"Calories(Cucumber\", \"Triple(Niraj\"), \"\\text\" before \"{Rommel\", an opening quote before a vessel name, all-caps words inside a title or dish name (\"TRIPLE GABLE\", \"CHEDDAR TATER\"), and sentence-initial tokens after a closing quote or newline (\"\\nThe\", \"\\nBut\"). Because the neuron cannot see later text, it seems to anticipate an upcoming proper noun or capitalized label rather than respond to one fixed word.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r102",
+   "nid": 4224,
+   "name": "L15.mlp.640",
+   "explanation": "Fires on the connector token between an item and its upcoming repetition: \"to\" in reduplicated phrases (door to door, rep to rep, platform to platform, wall-to-wall, wheel-to-wheel, event-to-event), the comma in Asymptote code like \"B, B + (0,1)\" or \"S, S + rotate(90)*(S)\", the commas in repeated-pair lists like \"3, 3, 4, 4\", and \"--\" between near-repeated coordinates in fill/draw paths. The token that comes right before a repeat matters more than the topic. It fires in plain prose and in geometry or math code alike, whenever the earlier text sets up an X-[connector]-X pattern. The repeated item itself usually reads weaker.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r103",
+   "nid": 20021,
+   "name": "L19.mlp.2101",
+   "explanation": "Fires on the word piece that comes right before the suffix -ik/-isch/-ic/-ique/-is in Greek-derived adjectives and nouns. The firing token is the stem fragment such as \"dynam\", \"romant\", \"akust\", \"chaot\", \"trag\", \"ästhet\", \"pathet\" or \"bombast\". It is strongest in German (dynamische, romantische, Akustik) but also works in French, English and Indonesian. What decides it is the token: a stem cut just before an \"-ic/-isch\" ending. Whole words that are not split this way, or other stems, do not fire it.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r104",
+   "nid": 18822,
+   "name": "L19.mlp.902",
+   "explanation": "Fires broadly on the function words of long advice or promotional sentences in non-native, Chinese-to-English-style consumer copy, such as \"In the process of buying and wearing…, you need to pay attention to\", \"It is time for children to update their…\" or \"so that everyone can buy…\". The strongest token is the infinitive \"to\" (or a modal like \"can\" or \"must\") right after a person or audience noun or after \"need\": \"you need to\", \"people to\", \"children to\", \"everyone can\". The register decides: the earlier text must be stilted marketing or lifestyle prose aimed at a general audience, while the same words in native or technical text show no activity.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r105",
+   "nid": 20833,
+   "name": "L19.mlp.2913",
+   "explanation": "Fires on the copula \"is\" (also on the closing \"$\" and the number or variable just before it) when a parity or divisibility label is about to follow, as in \"Since 49 is odd\", \"if $n$ is even\", \"their sum is odd\", \"both even or both odd\", or \"which is not divisible by 3\". What decides it is the context: step-by-step math solutions that argue from odd/even or divisibility. An ordinary \"is\" outside such arguments barely fires, and even inside math word problems it stays weak.",
+   "move_on": 1,
+   "reconsider": 0
+  },
+  {
+   "id": "r106",
+   "nid": 5484,
+   "name": "L15.mlp.1900",
+   "explanation": "Fires very strongly on evaluative-valence adjectives and adverbs, especially favorable/favorably/unfavorable, adverse and negative, and also positive and good. The peak is when the word modifies an outcome noun such as effect, consequences, manner, conditions, attitude or impression. It works in other languages too, for example Russian \"Благотворно\" (\"beneficially\"). The token itself decides, and both good and bad polarity fire equally.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r107",
+   "nid": 5120,
+   "name": "L15.mlp.1536",
+   "explanation": "Fires on the verb-stem word piece inside a participle used as an adjective or modifier, usually one with a prefix in front: \"un\" + stem + \"ed\" (unzipped, unheated, unshaded, unfastened, unvaccinated), \"pre-heated\", \"tax-deferred\", \"over-expressing\", or \"vaccine-seekers\". The peak lands on the stem token just before the participle ending. The same holds in German and Russian: gelinkten, verknüpften, Entflohene, распакованную, зашифрованным, сакрализованный. What decides it is the token-level shape of a split prefix + stem + participle ending. Topic and language don't matter, and plain verbs or unprefixed words stay weak.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r108",
+   "nid": 19044,
+   "name": "L19.mlp.1124",
+   "explanation": "Fires on the words that state what still has to be solved in a math word problem: \"need/want\" in \"We need to find\", \"to be\" in \"Needs to be found\", \"To\" in \"To find X\", and imperatives such as \"calculate\" or \"Find\" at the end of a problem statement. It is strongest in step-by-step solution notes made of bulleted lists with given values and $variables$. A similar \"we want to\" in a marketing or general sentence fires the positive pole instead, so the find/solve setting is what decides.",
+   "move_on": 0,
+   "reconsider": 1
+  },
+  {
+   "id": "r109",
+   "nid": 6567,
+   "name": "L15.mlp.2983",
+   "explanation": "Mainly fires on the Arabic fragment 'أع' (alef-hamza + ain) and on similar fragments ending in 'ع' (e.g. 'لتع', 'بالع', 'أُع', 'ع'). These are split-off word starts whose word continues in the next token, as in أعاد, أعطي, أعصاب, أعرف and أعاني. The token split inside the Arabic word decides, not the topic. Separately, the strongest single mark is on '__' before 'init' in a Python '__init__' identifier.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r110",
+   "nid": 21165,
+   "name": "L19.mlp.3245",
+   "explanation": "Fires on the words just before the noun 'imagination' or 'creativity' (or a similar word such as 'ficção' or 'compiled tales') in stock creative-marketing phrases: 'unleash your', 'ignite your', 'limited only by your', 'figment of the artist's', 'wildest', 'encourage their'. The possessive 'your'/'their' just before the expected word 'imagination' peaks at about -5.5. It also fires on Portuguese 'pura ficção especulativa' and on Chinese text about folk legends being compiled (傳說…進行整理). The context deciding it is fiction or creative imagination, and the neuron fires as soon as that word is predictable.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r111",
+   "nid": 18302,
+   "name": "L19.mlp.382",
+   "explanation": "Fires in Chinese text (simplified or traditional) on the last token of a universally quantified or listed subject phrase, just before the expected 都/皆/均 ('all'), such as 何时何地, 每一頁, 所有问题, 每一个人, 任何时候, or the comma ending a 乃至/甚至/以及 list. The strongest values fall on the head noun (地, 頁, 问题, 学生, 点) or the closing comma that comes after markers like 所有, 每, 任何, 无论/不管 or 并非所有. The context decides: a scope word like 所有/每/任何/无论 or an enumeration has to come first, so ordinary Chinese nouns without that setup stay quiet.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r112",
+   "nid": 18778,
+   "name": "L19.mlp.858",
+   "explanation": "Fires on adjectives and head nouns inside noun phrases that name psychological or cognitive constructs in psychology or social-science writing. Examples include \"cognitive\" (systems, tool kits), \"two distinct/separate systems\" (Kahneman), \"unhelpful behaviours\", \"mecanismos de defensa\" (Spanish for \"defense mechanisms\"), \"pathological personality trait\", \"worldview\", \"particular symbolic order\" and \"a lens\" in a mental-model definition. The trigger is mainly the modifier or construct word, inside a passage about how the mind or personality works.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r113",
+   "nid": 21140,
+   "name": "L19.mlp.3220",
+   "explanation": "Fires in Chinese text on the last token of a subject noun phrase inside a clause that predicts or guesses something. The clause usually follows a belief or prediction marker such as 相信, 我想, 觉得, 因此 or a 那…/…的话 conditional. The activation peaks just before an expected modal or predicate like 一定, 应该, 可以, 最有可能, 已经 or 又将, for example 明晚的正式演出[一定], 他[应该], 绑住孙女的人[最有可能], 李玮峰[应该], 那结果[又将]. The clause context (speculating about what someone or something will do or be) decides the firing, not the particular noun.",
+   "move_on": 0,
+   "reconsider": 1
+  },
+  {
+   "id": "r114",
+   "nid": 6605,
+   "name": "L15.mlp.3021",
+   "explanation": "Fires on words that introduce an activity or procedure, i.e. the slot where a process noun comes next. The strongest tokens are verbs like \"automate/automating\", \"simplifies\", \"streamlines\" and \"involves... including\", the preposition \"during\" (as in \"issues during the flashing process\"), and the Russian \"процесс/Процесс\" (e.g. \"процесс формирования\"). Weaker activation often carries onto the following \"the\". Works across English, Russian and German; the deciding factor is that a nominalized process (creation, installation, publishing, restore, activation) is expected next, not the topic of the text.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r115",
+   "nid": 18022,
+   "name": "L19.mlp.102",
+   "explanation": "Fires on the LaTeX `\\times` token in a formula written in words inside step-by-step math word-problem reasoning, e.g. \"Total Cost = Hourly Rate $\\times$ Hours\" or \"Number of pizzas $\\times$ Pieces per pizza\". The context decides: the multiplication sign has to join named quantities (rates, counts, per-unit amounts) in bulleted formula lines. A bare `\\times` between numbers, or ordinary prose about multiplication, should fire much less. Bullet `*` markers in the same lists fire weakly.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r116",
+   "nid": 19272,
+   "name": "L19.mlp.1352",
+   "explanation": "Fires on the function word right before a stone or rock material name is expected: prepositions, commas, conjunctions and \"like\"/\"from\" (\"composed of\", \"made of\", \"de\", \"from\", \",\", \"and\", \"or\", \"like\") in lists or descriptions of building or sedimentary materials such as limestone, marble, chalk, sandstone, travertine, slate, pedra or gravel. The material words themselves activate only weakly. The deciding factor is context: the text must already be listing or describing what something is made of in stone, in any language (French, Portuguese, Arabic, English). The same connectives in other topics stay silent.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r117",
+   "nid": 18828,
+   "name": "L19.mlp.908",
+   "explanation": "Fires on the word just before a verb of deliberation or assessment (assess, evaluate, consider, weigh, understand, take into account, review) in advisory, business, or health prose. Typical carriers are \"to\" in \"it is important to\", \"be\" or \"carefully\" in \"should be carefully weighed\", \"can\", \"comprehensively\", and a dash before \"Review\". The cautionary decision-making context decides; math text does not trigger this pole.",
+   "move_on": 0,
+   "reconsider": 2
+  },
+  {
+   "id": "r118",
+   "nid": 3707,
+   "name": "L15.mlp.123",
+   "explanation": "Fires on the connecting word in the middle of fixed multi-word phrases, at the point where the phrase is clearly underway but not yet finished: \"and\" in \"First and foremost\", \"first and most important\", \"more and more\", \"hard or fast\", the hyphen in \"Step-by-Step\", and \"of\" in \"by way of example/preview\". The phrase's first word, not the topic, decides it. Lower activation spreads to other function words in set expressions (\"of\", \"to\", \"is\", \"and\"). The same connector outside a fixed phrase (e.g. \"salt and pepper\" in ordinary text) gets only weak activation.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r119",
+   "nid": 19853,
+   "name": "L19.mlp.1933",
+   "explanation": "Fires on words that link a problem to the kind of source or family it comes from: \"like\" / \"or similar\" in \"(like LeetCode or similar)\", \"variation of the\", \"come from contexts like\", \"often found in\", and platform names such as LeetCode or HackerRank. The context decides: it fires mostly when someone (often a model thinking step by step) is working out which puzzle, contest, or interview-question type a problem resembles. The peak is \"like\" right after a mention of programming contests. Plain uses of \"like\" or \"variation\" outside that problem-classification setting stay near zero.",
+   "move_on": 0,
+   "reconsider": 1
+  },
+  {
+   "id": "r120",
+   "nid": 20728,
+   "name": "L19.mlp.2808",
+   "explanation": "Fires on an incomplete word-stem fragment whose inflectional ending ('-ies', '-ancy', '-ying', '-iers', '-ity', '-asnya') comes as the next token. The most common cases are 'compl' in 'complies with' (laws, FCC rules, regulations), 'Occup' / 'occup' in occupancy, occupies, occupiers and owner-occupant, '-bilit' / '-blit' in electability-type words (including misspellings and Indonesian 'elektabilitasnya'), and 'novelt' in novelties. What decides it is the token: a word cut off right before its suffix. Topic doesn't matter, though legal and compliance boilerplate is common, and whole words like 'complete' or 'occupied' written as a single token should not fire.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r121",
+   "nid": 4356,
+   "name": "L15.mlp.772",
+   "explanation": "Fires on emoji tokens (🌿, 📅, 🔥, 🌈, 🔋, 🎫, 🎙, etc.) used decoratively in web/marketing/blog text, typically at the start of a line or flanking a heading as a bullet before a label like \"Cancellation Policy\" or \"High Energy Density:\". The emoji token itself carries the activation; the surrounding promotional/listicle web format is typical but the emoji is what decides. Repeated or bracketing emoji around a title each fire.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r122",
+   "nid": 19553,
+   "name": "L19.mlp.1633",
+   "explanation": "Fires on ordinal number tokens, most strongly the \"th\" suffix of a numeric ordinal (9th, 8th, 13th, 19th), as in \"9th century\", \"8th grade\", \"4th Form\", \"11th hour\". It is weaker on spelled-out ordinals (first, second, third) and on the digit before the suffix. The token-level ordinal decides, and it fires in any topic.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r123",
+   "nid": 4577,
+   "name": "L15.mlp.993",
+   "explanation": "Fires on a token that copies part of an earlier item in a list, sequence or formula. Examples are the repeated base of a product variant name (\"iQube\" in \"iQube S\", \"32\" in \"M32R\", \"4\" in \"Zen 4c\", \"12\" in \"iPhone 12 Pro\") and the repeated variable, operator or term in math progressions (\"x \\\\cdot r^2\" after \"x \\\\cdot r\", \"x_0 r^2\", \"x, $x^2\"). The context decides: an earlier near-identical item must be present for the copied part to fire.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r124",
+   "nid": 18044,
+   "name": "L19.mlp.124",
+   "explanation": "Fires on a number token whose leading digits are 4 (\"4\", \"42\", \"43\", \"471\") when it comes right after \"=\" or \"$\" in a step-by-step arithmetic calculation, such as \"H - 6 = 4(13)\" or \"Total = $43.20\". The \"=\" before it is also mildly negative. The digit-4-after-equals pattern decides the activation, and it appears inside worked computations in bulleted reasoning.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r125",
+   "nid": 5985,
+   "name": "L15.mlp.2401",
+   "explanation": "Fires on an activity or durative verb that is followed by a length of time or a count, most strongly a Chinese verb plus 了 (看了, 等了, 玩了, 跑了, 呆了, 走了, 想了). The verb or 了 takes the peak, and the following duration or quantity word (很久, 整整一夜, 許久, 半個小時, 2局, 一會兒, 一通) gets weaker activation. English verbs of ongoing activity work the same way when a span of time follows (chatted for a bit, waited, debate, searched and searched, cook for 2 minutes), so it is the 'did X for some time' construction that decides, not a particular word.",
+   "move_on": 0,
+   "reconsider": 1
+  },
+  {
+   "id": "r126",
+   "nid": 18000,
+   "name": "L19.mlp.80",
+   "explanation": "Fires on the token right after a LaTeX superscript caret ^ or subscript underscore _, i.e. the exponent or index itself (the 2 in x^2, the 1 in \\text{Sold}_1, a { opening a braced exponent such as ^{-1}). It is strongest on the first such script in an expression and weaker on later ones (_1 is high, then _2 and _3 are lower). The decider is the token-level ^/_ operator inside math notation; ordinary prose barely fires it, except for a similar case like the '8' in '8‑figure' after a non-breaking hyphen.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r127",
+   "nid": 19802,
+   "name": "L19.mlp.1882",
+   "explanation": "Fires on the token right before a legal requirement or mandate verb when the subject is a law, statute or government body. Typical tokens are \"legally\", \"statutorily\", \"also\", \"now\", \"already\", \"are\", \"that\", \"law\", or an act's acronym (FECA, JJDPA), coming just before words like \"require(d)\", \"prohibits\", \"permits\", \"stipulates\" or \"mandated\". Context decides: the earlier text has to name a legislating authority (states, federal law, a county, an Act, municipalities), and smaller activations build up on that subject phrase (\"Most states\", \"Federal law\") as the sentence moves toward the requirement verb.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r128",
+   "nid": 5511,
+   "name": "L15.mlp.1927",
+   "explanation": "Fires when math text introduces or defines a named object, peaking on the symbol being defined and the opening parenthesis of a tuple in LaTeX: \"graph $G=(V, E)$\" fires most on \"G\" and \"=(\", and \"Let $(x, y)$\" or \"Let $(a_1, ...\" fires on \"(\". Weaker hits come from \"Let $G$ be the ...\", \"the pair (X,Y)\", and definitional sentences in other languages (\"топос — это ... категория\", \"拓扑空间是一个\"). The deciding context is a 'Let/define X = ...' introduction in mathematics. An ordinary math formula that defines nothing does not fire it.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r129",
+   "nid": 5430,
+   "name": "L15.mlp.1846",
+   "explanation": "Fires on the existential \"There\"/\"there\" that starts an existential clause (There is/are/were/'s/might be/would be, as in \"There are several ways\"), most often at the start of a sentence, in English prose of any topic. The token \"there\" carries the activation and decides it. The modal right after it (might, may, would) gets a weaker spillover. Locative \"there\" (\"over there\") is not marked in the examples, so it is probably excluded.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r130",
+   "nid": 6641,
+   "name": "L15.mlp.3057",
+   "explanation": "Fires on the capitalized word-start token 'Ca' that opens a longer word or name split into pieces, such as Ca-ution, Ca-ut-ious, Ca-es-ars, Ca-uchy, Ca-uses, Ca-'Pietra, and even a stray 'Ca' on its own. The following pieces ('es', 'ut', the apostrophe) fire more weakly. It is a token-level pattern that ignores topic: whole common words that don't start with the 'Ca' piece should not fire it.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r131",
+   "nid": 20583,
+   "name": "L19.mlp.2663",
+   "explanation": "Fires on the word-start piece \"pres\" or \"press\" in Spanish or Portuguese text, where it begins words like presunto/presuntamente, prescripción/prescrever, presión/pressão, pressuposto, presenciar and preservar. The token decides, and the Romance-language context is needed. The few weaker marks land on the pieces that follow it (\"up\", \"enc\"). Ordinary English \"press\"/\"pres\" in other contexts isn't shown firing.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r132",
+   "nid": 5366,
+   "name": "L15.mlp.1782",
+   "explanation": "Fires on a noun naming help, guidance, influence or command by some agent, such as 帮助/幫助, 劝说, 关心, 资助, 掩护, 指挥, 影响, 支援, 後押し, 説得, देखरेख or प्रोत्साहन, when it sits in an 'under X's [action]' frame. The frame is Chinese 在…的[noun]下, Japanese …の[noun]で/下/によって, or Hindi …की [noun] में/से. The context decides: the noun has to close an 'in/under (agent)'s …' phrase that began earlier, such as 在…的, and the same noun on its own in ordinary text gives little or no response. The following 下 gets only a weak reading.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r133",
+   "nid": 18816,
+   "name": "L19.mlp.896",
+   "explanation": "Fires on lists that describe the kinds of content a media outlet, newsletter or commentator produces, such as 'game recaps, analysis and exclusive content', 'interviews, features, reviews and expert buying guides' or 'on-air sports analyst'. Activation is spread over the content-type nouns, their adjectives (sports, expert, analytical, incisive, eye-opening) and especially the commas and 'and' that join them. The context decides it: the same words outside a 'what we cover or publish' description should stay quiet.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r134",
+   "nid": 4010,
+   "name": "L15.mlp.426",
+   "explanation": "Fires on formatting tokens inside a model's step-by-step math or logic working. The strongest tokens are a line break and the indentation that follows it, especially right after a computed value or a closing \"$.\", and also the value token itself (\"12$\", \"8.00\", \"250\", \"y-1\"); tokens such as \"Ratio\", \"Critical\", \"OK\" or \"*\" that begin the next bullet also fire. The context decides: it needs an indented, bulleted chain of calculations or checks, while ordinary prose and plain math solutions stay near zero.",
+   "move_on": 1,
+   "reconsider": 1
+  },
+  {
+   "id": "r135",
+   "nid": 18085,
+   "name": "L19.mlp.165",
+   "explanation": "Fires on the parts of a mixed number or simple fraction that introduce the fractional part. In prose this means \"and\" and \"a\" in \"three and a half\", \"an hour and a half\" or \"one and a quarter\"; in numerals it means the numerator \"1\" in \"1-1/2″\", \"2 1/2″\", \"1/4\" or \"y^2 = 1/4\". The token pattern decides, and it shows up in ordinary prose (durations, sizes, ratings) as well as in math.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r136",
+   "nid": 17930,
+   "name": "L19.mlp.10",
+   "explanation": "A broad, dense pole that fires weakly on numbers, math symbols and sentence boundaries across ordinary text. It peaks on the token that completes a quantity expression right after a number: the '%' or the '?'/'\"' after a percentage ('1%?', '50%?', 'by 75%\".'), ordinal suffixes ('81ª', '33rd'), 'page' in '80 page' and 'B+?'. A few non-numeric emphatic words also fire it ('ousadia', 'Yes!'). The token-level pattern of number, then unit/suffix/closing punctuation, decides; topic and language do not matter (English and Portuguese both fire).",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r137",
+   "nid": 5422,
+   "name": "L15.mlp.1838",
+   "explanation": "Fires on travel and tourism guide phrasing. It peaks on \"to\"/\"do\" in \"things to do (in [place])\" and also fires on \"what to see\", \"best way to travel\", \"ways to see\", \"your trip\" and \"planning a trip\". Context decides: the activation builds across the travel-guide phrase (best/things/to/do) and continues weakly into following travel words (in, places to stay/eat, Sightseeing). \"to do\" outside a tourism or destination context should not fire.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r138",
+   "nid": 6692,
+   "name": "L15.mlp.3108",
+   "explanation": "Fires strongly on the word \"lead\" in the time idiom \"in the lead up / lead-up to [event]\", and on \"leading\" when it means \"resulting in\" or \"heading toward\" (\"leading to pressures\", \"leading into Fort Frances\"). It also fires on other noun or adjective uses of \"lead\", such as \"lead paint\" (the metal) and \"lead areas\". The token \"lead\"/\"leading\" decides this, and it is strongest when the word comes after \"in the\" in the lead-up phrase.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r139",
+   "nid": 7038,
+   "name": "L15.mlp.3454",
+   "explanation": "Fires on words that name how long a signal takes to travel or how far its path is, or the difference between two paths, when the topic is waves, echoes or network latency. The strongest tokens are \"trip\" in \"round trip\", \"travel\" in \"travel times\", \"Weg\" in German \"Weglängenunterschied\" (path-length difference), \"delay\", \"time it takes for light to reflect\", \"echo\" and \"latency\". The context decides: the phrase must sit in a ranging, echo, seismic, interference, LiDAR or ping setting, and the same words in everyday use do not fire it.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r140",
+   "nid": 4133,
+   "name": "L15.mlp.549",
+   "explanation": "Fires on digits inside subscripts and in degree or angle numbers in LaTeX math (the 4 in \"A_{Kody\\_4}\", the 5 in \"lb_5\", the 90 in \"C_90\", the 45 in \"s_{45}\", the 50 or 106 in \"\\cos 50^\\circ\"), and on index letters such as the y in \"e_y\". It peaks on the subscript or index number, not on the main variable. It appears mostly in step-by-step working laid out as indented \"*\" bullets with \"Wait,\" and checks.",
+   "move_on": 0,
+   "reconsider": 1
+  },
+  {
+   "id": "r141",
+   "nid": 5965,
+   "name": "L15.mlp.2381",
+   "explanation": "Fires on 'then' (and sometimes 'later') when it marks the next step in a sequential process, most strongly in passive phrases like 'which is/are then' or 'X is then' that come just before a transformation verb (converted, processed, cooled, shipped, compressed). The words leading up to it ('which', 'is/are', 'and') and the verb right after it also activate. Context decides: it needs a description of a process chain such as manufacturing, biochemistry or data pipelines, where one product moves on to the next stage. A 'then' that just orders narrative events fires much less.",
+   "move_on": 1,
+   "reconsider": 0
+  },
+  {
+   "id": "r142",
+   "nid": 18800,
+   "name": "L19.mlp.880",
+   "explanation": "Fires on a verb or phrase that introduces compliance with a set of rules, i.e. the word just before the rules noun: \"follow/following/followed\" (instructions, the rules, directions, guidelines, regulations, laws), Portuguese \"siga\"/\"desrespeitar\", Dutch \"volgende (maatregelen)\", and \"set of\" just before \"rules/standards\". The verb itself carries the peak, and weaker activation spills onto the next determiner (\"the\", \"all\", \"nossas\", \"as\"). The rules-and-instructions sense decides it, so \"follow\" meaning to come after or to chase should fire much less. It also fires weakly on \"Recall the rule\" and \"The recurrence relations\" in math text.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r143",
+   "nid": 3781,
+   "name": "L15.mlp.197",
+   "explanation": "Fires on the first item of an enumeration, a short number or single-letter math variable (\"$x$\", \"$n$\", \"$a$\", \"8\", \"4\", \"1\", \"21\", \"6\"), when it comes right after a phrase that starts a list, such as \"the values of\", \"Digits:\", \"a number\", \"has\", \"rows of\" or \"Find the integer\". In the examples a comma follows that first item, but the neuron cannot see the comma, so the list-starting context decides; later items get weak or no activation. It appears almost always in a model's reasoning while it re-quotes a math word problem (\"the prompt says ...\"), though one unrelated case (\"Not Declared\") also fires.",
+   "move_on": 0,
+   "reconsider": 1
+  },
+  {
+   "id": "r144",
+   "nid": 18520,
+   "name": "L19.mlp.600",
+   "explanation": "Fires strongly on the last word piece of a spelled-out multi-word term or unit inside parentheses, at the point where an abbreviation or symbol usually follows. Examples are \"(in millilit**ers**, ml)\", \"(Arithmetic Progress**ion**)\", \"(Platelet-Rich **Plasma** or PRP)\", \"(Fast Moving Consumer **Goods**, FMCG)\", \"(dots per **inch**)\" and \"(miles per **hour**, mph)\". The trigger is the end of a full name or unit phrase inside an explanatory parenthesis, often followed by \", ABBR\" or \"or ABBR\". Weaker activation spills onto the next comma or the acronym itself.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r145",
+   "nid": 6173,
+   "name": "L15.mlp.2589",
+   "explanation": "Fires in step-by-step math solutions about when an expression is undefined or zero: denominators equal to zero, the domain, vertical asymptotes, Q(x)=0 for a rational function, and setting a derivative to 0. The activation lands on the closing colon or period of numbered or bolded step headings (\"**Define \"Undefined\":**\", \"Identify the condition for non-definition:\", \"Find the Vertical Asymptotes:\"), on the indentation and bullet tokens that follow, and on \"$\" or \",\" after expressions like P(x)/Q(x). The topic (where something is undefined or zero) decides, and the structural tokens carry the activation.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r146",
+   "nid": 20342,
+   "name": "L19.mlp.2422",
+   "explanation": "Fires on \"into\" after verbs that divide or split something (break down/up, split, divide, cut, distill, condense), and on the words that follow and describe the many smaller parts (\"many\", \"smaller\", \"quite a lot of\", \"separate\", \"shorter\"). What decides it is the meaning of breaking a whole into several smaller pieces. A plain \"into\" meaning movement (\"walked into the room\") should stay weak, and the same quantity words also fire without \"into\" when they describe many small parts (\"many tiny bubbles\", \"15-20 lobus\").",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r147",
+   "nid": 19111,
+   "name": "L19.mlp.1191",
+   "explanation": "Fires on the preposition or conjunction just before 'work' (or a similar setting such as 'school' or 'workplace') when work is a place or part of daily life. Examples are 'commute to| work', 'driving to| work', 'home from| work', 'at home and at| work', 'family, school, or| work', 'places you live and| work'. Context decides: work has to be contrasted or listed with home, school, family or leisure, not discussed as employment or the labour market.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r148",
+   "nid": 18068,
+   "name": "L19.mlp.148",
+   "explanation": "Fires on the token right before a specific name or identifier is about to be written, especially when it repeats or copies something said earlier. Examples are the hyphen in Indonesian reduplicated words ('ruam-', 'ragu-', which predict the repeated word), the slash after 'facebook.com', 'My name is', 'Thanks to', 'E-mail us at', '(now', the line break after a heading that names a person, and the leading digits of a US ZIP code after 'City, ST'. The deciding factor is position, a slot that a proper name, handle, code or repeated word is about to fill, rather than topic. Ordinary prose without such a slot stays silent.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r149",
+   "nid": 19861,
+   "name": "L19.mlp.1941",
+   "explanation": "Fires on general-form algebraic equations written in LaTeX with letter parameters (a, b, h, k), especially standard conic forms like \\frac{(x-h)^2}{a^2} - \\frac{(y-k)^2}{b^2} = 1 and templates like x^2 + ax + b. The peaks are on the exponent '2' in a squared variable, the '{' that opens a denominator holding a^2/b^2, and the '+' before a parameter term such as ax. The context decides: it has to be a symbolic template with abstract parameters, mostly hyperbolas and ellipses. Squares with specific numbers, like -16t^2 + 64t, or prose about conics only fire weakly.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r150",
+   "nid": 19249,
+   "name": "L19.mlp.1329",
+   "explanation": "Fires strongly on the words that introduce a compound as a substance's main active part, peaking on 'the', 'a', 'primary', 'active' or 'potent' in phrases like 'Curcumin, the potent anti-inflammatory compound in turmeric' or 'the primary active ingredient'. Weaker activation spreads over 'contains', 'two', 'compound', 'phytochemicals' and the comma after the compound name. It needs supplement, herbal or drug text that is about to name the active ingredient or compound.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r151",
+   "nid": 7152,
+   "name": "L15.mlp.3568",
+   "explanation": "Fires on the connecting word in noun-repetition idioms of the form \"N by N\", \"N after N\", \"N to N\" or Russian \"N за N\" (\"lap by lap\", \"puff after puff\", \"rep to rep\", \"круг за кругом\", \"event-to-event\"), on the connector right after the first noun and before the repeat. A weaker related case is math or letter repetition, where it fires on a variable that starts a repeated group, such as the first y in \"(y+y+y+y)\" after an \"(x+x+x+x)\" group, \"Y-Y\" or \"b(b+1)\". The X-connector-X structure decides it, not the topic; ordinary uses of \"by\", \"after\" or \"to\" stay silent.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r152",
+   "nid": 6154,
+   "name": "L15.mlp.2570",
+   "explanation": "Fires in step-by-step algebra, often inside reasoning with \"Wait, ...\". It peaks on the \"=\", \"implies\", \"\\cdot\" or opening \"$\" that brings in the simplified result of a cancellation, and on the result's first symbols, as in \"...}{x^4+6} = x^4+6\", \"\\frac{x^2}{x} = x\", \"then f(x) = x^2\" or \"... = a_n b_n\". The context decides: a fraction or expression must be in the middle of being simplified, often by dividing out a common factor, to a short final form. Plain equations without that simplification step do not fire it.",
+   "move_on": 1,
+   "reconsider": 1
+  },
+  {
+   "id": "r153",
+   "nid": 20267,
+   "name": "L19.mlp.2347",
+   "explanation": "Fires on prepositions and modifiers that bring in a long period of dormancy, sleep, waiting or withdrawal: \"awoke from his decades-long slumber\", \"went into hibernation\", \"entran en un estado inactivo\", \"spent years in contemplation\", \"emerge from our cave\", \"went into depression\", \"longs mois d'attente\". The peak is on from/into/en/of/in, or on duration words like \"-long\", placed just before the state noun. It also fires after verbs of awakening or entering. The deciding factor is the meaning of entering or leaving a long inactive state, not the preposition by itself.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r154",
+   "nid": 5257,
+   "name": "L15.mlp.1673",
+   "explanation": "Fires strongly on the word-start pieces \"Marg\" and \"Pad\"/\"pad\" when they begin a longer word. Examples include the names Margolin, Margueron and Margie, and the words padlock, padana, padaria and Padam; \"pad\" also fires as a standalone noun or verb (\"tear away pad\", \"Pad that account\"). The token alone decides, in any language or topic, and it fires on the first piece before the rest of the word.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r155",
+   "nid": 21503,
+   "name": "L19.mlp.3583",
+   "explanation": "Very selective. It fires on the phrase that approaches 'the speed of light' when it describes particles being accelerated or shot out at near-light speed: 'near/close to/nearly' (strongest), then 'the', 'speed/that', 'of' and 'light'. It also works in Portuguese ('próximas à da luz'). The token-level pattern of 'near/close to/nearly … speed of light' decides it, and it is strongest in particle-accelerator or astrophysical-jet contexts. A plain mention of the speed of light gives a weaker negative response.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r156",
+   "nid": 19761,
+   "name": "L19.mlp.1841",
+   "explanation": "Fires on the delimiter just before a two-letter language or locale code, and more weakly on the code itself. Typical delimiters are \"||\" in EN|DE|ES|FR menus, \"/\" in /es and /fr URL paths, \"=\" in hl=it or gl=US query parameters, \";\" in lists like \"es; fr; it\", and \"and\" in phrases like \"and es.example.com\". It needs a run or context of language-selection codes. Two-letter abbreviations in ordinary prose do not fire it. The \"+\" of an international phone number gets a small negative value as a side effect.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r157",
+   "nid": 19866,
+   "name": "L19.mlp.1946",
+   "explanation": "Fires on adjectives of breadth or extent ('wide', 'broad', 'entire', 'greater', 'wider', Spanish 'amplia/amplio', Russian 'широкий/широким/большому') when they come just before a range or variety noun (range, variety, array, spectrum, gama, abanico, круг, ассортимент). Context decides: the strongest cases follow a covering or spanning verb plus an article ('covers a wide', 'target a wide', 'through their entire'). The following noun ('range', 'of') gets weaker spillover, and the same adjectives used about physical size elsewhere would fire much less.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r158",
+   "nid": 6896,
+   "name": "L15.mlp.3312",
+   "explanation": "Fires on practical instructions about how a product, drug or treatment is applied, given or packaged. The strongest tokens are verb phrases like \"can be [taken/given/dispensed]\" and \"to [apply/adjust]\", delivery-form nouns (\"prefilled pen\", \"injection\", \"applicator\", \"spray\", \"application\") and dose amounts (\"5mg\", \"1ml\"). The context of using or administering the product decides, whether it is medication, cosmetics, pesticides or fertilizer; claims about safety or evidence do not fire this pole.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r159",
+   "nid": 21228,
+   "name": "L19.mlp.3308",
+   "explanation": "Fires on the 'sym'/'sim'/'ym' word piece that follows a prefix 'a-/as-/bes-' or starts 'Sym-' in the Greek-derived word families asymmetry/asymmetrical, asymptomatic/symptoms and asymptote, in any language (English, Russian асим-/бессим-, French asymétrique, German Symptomen). The peak is on the 'sym/ym/M' piece right after 'a(s)' or 'SY'. The following 'pt'/'met' pieces fire more weakly. The token-level word-piece pattern decides. Context and topic (medicine, fashion, math) do not matter, and plain 'symmetry' without the a- prefix is not shown firing strongly.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r160",
+   "nid": 5547,
+   "name": "L15.mlp.1963",
+   "explanation": "Fires strongly on the phrase that starts coefficient matching or part matching in an algebra derivation: \"Comparing coefficients\", \"Matching coefficients\" and \"Equating the real and imaginary parts\". It peaks on \"ing\" in Comparing/Equating and on \"Matching\", and is also strong on \"coefficients\" and on the closing \\] or line break just before it. The trigger is that phrase coming right after an expanded polynomial or complex-number identity; it then fades over \", we get\" and the following align block.",
+   "move_on": 1,
+   "reconsider": 0
+  },
+  {
+   "id": "r161",
+   "nid": 6535,
+   "name": "L15.mlp.2951",
+   "explanation": "Fires in marketing and writing-advice prose about what an audience (readers, people, viewers, followers) will want, feel or do. The peak falls on the verb phrase that follows the audience noun: \"will\", \"want to\", \"keep them\", \"enjoy\", \"be able to\", as in \"readers will connect to\" or \"they want to know more\". The deciding context is the audience as the subject of desire or engagement in content-creation or book-promotion text.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r162",
+   "nid": 4444,
+   "name": "L15.mlp.860",
+   "explanation": "Fires on a spatial preposition and the \"the\" after it, mainly \"into the\" and \"in the\", and also \"on the far side of\" and \"above sea level\". This happens when the phrase introduces a natural medium or body such as air, ocean, river, sky or a lake. The context is usually something being dumped, emitted, thrown or sent there, as in \"belching fumes into the air\", \"dumped ashes in the river\", \"shoved a sailor into the ocean\" or \"takes off into the sky\". The peak is on the preposition and \"the\". The same preposition with an abstract or indoor destination should be weak.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r163",
+   "nid": 20881,
+   "name": "L19.mlp.2961",
+   "explanation": "Fires on words about suffering and pain, and fires hardest on the word that comes right after a suffering term. Typical peaks are the conjunction in fixed pairs like \"pain and [suffering/death/sorrow]\", \"joys and ... sorrows\", \"Pain & Suffering\" and \"pain, suffering\", and the adjectives in \"suffer excruciating\", \"suffered a gruesome, horrendous death\" and \"endure many trials\". The context is usually Christian talk about Christ's suffering, but legal damages lists (\"pain and suffering\") also fire it; what decides it is a nearby pain/suffering word, not the topic in general.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r164",
+   "nid": 5111,
+   "name": "L15.mlp.1527",
+   "explanation": "Fires on the Chinese particle 的 when it marks possession or location after a noun, especially in 名词+中的 / 上的 / 的 patterns such as 照片中的, 船上的, 该国的, 团队的, where a head noun follows. 的 after a pronoun gives a weaker reading. The token 的 carries the activation, and what decides it is the word before it: a noun or place phrase (simplified or traditional Chinese) rather than an adjective or verb. Other tokens stay near zero, apart from small leftovers on the following head noun.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r165",
+   "nid": 4839,
+   "name": "L15.mlp.1255",
+   "explanation": "Fires on a word naming a subtype, usually the first, right after text says it will divide something into kinds. Examples: 'food' in 'divided … into food vacuoles', 'strategic' in 'categorized as strategic, financial…', 'tourist' in 'visa types are tourist and business', 'Physical' in 'Physical wellness'. Later list items fire more weakly; the classification framing ('divided into', 'types are', 'categories') decides, and a plain adjective-noun pair does not fire.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r166",
+   "nid": 20027,
+   "name": "L19.mlp.2107",
+   "explanation": "Fires on the last word of a counterfactual main clause, just before \"without\" or \"if\" brings in the necessary condition: \"wouldn't have happened [if not for]\", \"wouldn't be what it is today [without]\", \"would not be complete [without]\". The negated would/wouldn't plus a verb phrase that sets up a but-for dependency decides it, and the peak lands on the word before the condition word. It is very rare, with one weaker example on a plain conditional (\"shake hands if\").",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r167",
+   "nid": 21115,
+   "name": "L19.mlp.3195",
+   "explanation": "Fires in computer-security text about protecting against malware. The strongest tokens are the word \"virus\"/\"malware\" (as in virus scan, virus protection, Virus Guard, Malware Scanning) and the words that lead into a list or recommendation of antivirus tools: \"use\", \"run a thorough\", \"like\", \"and\"/\"or\" joining antivirus with anti-malware, and commas between product names (Avast or AVG, Norton, Kaspersky). The context decides: the computer-virus/antivirus topic has to be present, and words like \"use\" or \"or\" do nothing in ordinary text.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r168",
+   "nid": 20965,
+   "name": "L19.mlp.3045",
+   "explanation": "Fires on words for body armor and armor pieces: chainmail, plate (mail/armour), breastplate, helmet, belt, shield, armor or armour. It also fires strongly on the function words and punctuation around them (of, for, and, the, commas) in lists of armor items. It is driven by an armor topic, whether medieval or reenactment gear, tabletop RPG crafting rules (leather/chain/plate), game armor stats, or the biblical 'full armor of God' passage (belt of truth, breastplate of righteousness, helmet of salvation, sword of the Spirit); once that topic is active, nearby tokens light up too.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r169",
+   "nid": 21001,
+   "name": "L19.mlp.3081",
+   "explanation": "Fires inside prose about poetry: lists of poetic forms, devices, meters or poets (sonnets, free verse, enjambment, iambic pentameter, Keats, Dickinson, Vergil). The strongest activations land on the connecting tokens in these lists, such as commas, \"and\", \"of\", \"as\" in \"such as\" and \"line\", and also on the poetry words themselves. The context decides: the same commas or \"and\" in a list on another topic stay silent. The neuron needs an established poetry or literary-verse topic, and a single word like \"poet\" is enough to trigger it.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r170",
+   "nid": 20278,
+   "name": "L19.mlp.2358",
+   "explanation": "Fires on verbs and function words in a clause about fair or equal treatment, where the clause is building toward the word \"fairly\", \"equally\" or \"fairness\". Typical tokens are \"treated\", \"ensure\", \"adjudicated\", \"seems\", \"paying them\", \"are\" and \"and\", in phrases like \"ensure that all players are treated equally\". It peaks on the token just before the fairness word. The fairness and equal-treatment context decides it, and some activation continues on the following \"and\" and commas.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r171",
+   "nid": 19882,
+   "name": "L19.mlp.1962",
+   "explanation": "Fires on function words and verbs next to a mention of a string, rope or tether held under tension: \"by a\" in \"tethered by a 20-foot rope\", \"have\"/\"lower\" for guitar strings, \"strung with a\", \"Stringing the Recurve Bow\", \"the strings are anchored\", \"plucking a guitar string\". The strongest values land on the article or verb right before or after the word for the string or rope, and \"strung\", \"strings\" and \"rope\" also carry activation. It needs a context of instrument strings, bowstrings or tethering ropes (including math problems about a tethered animal); textile thread or electrical cords do not fire it.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r172",
+   "nid": 6802,
+   "name": "L15.mlp.3218",
+   "explanation": "Fires on an adjective or participle stem that is about to take the adverb suffix \"ly\" as a separate token, so the activation sits on the stem itself: \"excruciating\", \"satisfying\", \"agonizing\", \"infuriating\", \"Former\", \"Supposed\", \"common\", \"initial\", \"admitted\", \"Increasing\". It is strongest on emotive -ing adjectives used as intensifiers (\"excruciating\", \"infuriating\", \"nauseating\", \"maddening\"), and these still fire when no \"ly\" follows, e.g. \"an infuriating five times\". The token decides, since the word has to look like the stem of a sentence or degree adverb; ordinary adjectives and whole adverbs such as \"really\" or \"usually\" do not fire it and lean slightly negative.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r173",
+   "nid": 19319,
+   "name": "L19.mlp.1399",
+   "explanation": "Fires on first-person singular speaker statements in non-English text, mostly Hindi. The strongest token is the aspect marker that comes after a verb stem and before हूं/हूँ, as in करता/करती/रहा/रही in 'मैं ... कर रहा हूं' or 'आग्रह करता हूं'. The verb stem and हूं get weaker activation. It also fires on first-person pronouns or 'let me' forms in other languages: Arabic دعني/دعوني, Spanish 'yo', Portuguese 'eu'. What decides it is a first-person singular speaker frame in a non-English language. English 'I' and third-person verbs do not fire it.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r174",
+   "nid": 6565,
+   "name": "L15.mlp.2981",
+   "explanation": "Fires on wording that puts a duty or burden on someone, or frees them from one. It peaks on the linking word right after the obligation or exemption verb: \"to\" in \"has to / have to / required to\", \"of\" in \"relieve X of / burden of / relieved of\", \"from\" in \"exempt from\", and Spanish \"exentos de\". The words around it (pay, debt, obligation, fees) light up too. Context decides: it fires mainly when the burden is a payment, debt, fee or tax, or a similar duty like homework. Ordinary uses of \"to\" or \"of\" stay low, and even a plain \"pay\" with no obligation frame barely fires.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r175",
+   "nid": 20830,
+   "name": "L19.mlp.2910",
+   "explanation": "Fires strongly across text about valves, above all heart valves: mitral, aortic, pulmonary and tricuspid valve, valvular stenosis. It also fires on lists of mechanical valve types (gate, piston, plug, ball, butterfly valves). The largest values fall on the valve-name modifiers and the word \"valve\", and also on connecting words inside these lists (\"and\", \"or\", commas, \"a\", \"the\", \"of\", \"including\"). The valve topic decides it: once the topic is set, the activation spreads across nearby function words, while the same words fire nothing in other contexts.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r176",
+   "nid": 5165,
+   "name": "L15.mlp.1581",
+   "explanation": "Fires strongly on the word \"name\"/\"names\" when the text is talking about a personal name as a word, as in baby-name or name-meaning writing (\"X is a masculine name that means\", \"a girl's name of Hebrew origin\", \"the name Jefferson\", \"family names\"). Words close by also activate: gender words (\"feminine\", \"girl\"), and \"of\", \"origin\" and \"that\" in the \"name of ___ origin meaning\" pattern. The deciding factor is \"name\" used for a person's given or family name in this explanatory context.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r177",
+   "nid": 19554,
+   "name": "L19.mlp.1634",
+   "explanation": "Fires very strongly on the word just before an expected \"something\", above all \"or\" in the hedge \"X or something?\" in step-by-step reasoning. Typical text is a model questioning its own reading of a problem (\"refers to the sum of the digits or something? No…\", \"meant $z=2$ or something?\"). Weaker cases fill the same slot in casual prose (\"go do other stuff\", \"and yet something\"), so what decides it is a slot that predicts a vague placeholder such as \"something\", most often after a proposed alternative reading of a math or word problem.",
+   "move_on": 0,
+   "reconsider": 2
+  },
+  {
+   "id": "r178",
+   "nid": 18406,
+   "name": "L19.mlp.486",
+   "explanation": "Fires on the head noun of a restriction phrase built with \"any\" or \"no\" (\"for any purpose\", \"for any reason\", \"any other source\", \"no prime factors\", \"no divisors\", \"practises a religion\"). Since the neuron sees no later text, it is effectively predicting that an exclusion such as \"other than\", \"except\" or \"not connected with\" comes next. The surrounding text decides: it fires mainly in privacy policies, contracts and statutes (\"will not use ... for any purpose\") and in math about terminating decimals (\"prime factors other than 2 and 5\"), but stays quiet when the noun appears outside such a limiting \"any/no X\" frame.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r179",
+   "nid": 5842,
+   "name": "L15.mlp.2258",
+   "explanation": "Fires on the inner word pieces of long medical or scientific compound terms built from Greek or Latin combining forms, such as hepat-o-logy, enceph-alo-gram, nephro-toxicity, tracheobronch-itis, ichthy-ologist, encephal-itis, polyradicul-oneuropathy and hepatomegaly. These terms fire in any language, including English, Russian and Indonesian. The token-level pattern decides: the middle pieces like 'ATO', 'alo', 'ro', 'ch' and 'ichthy' fire, while ordinary words in medical text do not.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r180",
+   "nid": 3792,
+   "name": "L15.mlp.208",
+   "explanation": "Fires in code, mostly Asymptote ([asy]) and C-like code. It peaks on a string literal that opens a concatenation, like `\"$\"`, `\"\\\\small\"` or `\"\\\\,(\"` followed by ` + string(...)`, and on the initial value in a loop or counter declaration such as `int i = 0` or `int k = 0`. Numeric literals in code get weaker activation. The deciding context is a programming or graphics-code setting. The same characters in prose do not fire it.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r181",
+   "nid": 19053,
+   "name": "L19.mlp.1133",
+   "explanation": "Very selective trigger for the idiom '(point/nudge/step/head) in the right/wrong direction'. It peaks on 'right' or 'wrong' and is also strongly negative on the preceding 'in' and 'the', especially after 'point you' or 'nudge'. 'Right' or 'wrong' outside this phrase does not fire it, and neither does 'direction' itself.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r182",
+   "nid": 20549,
+   "name": "L19.mlp.2629",
+   "explanation": "Fires on a German (or other Germanic) word piece that begins with \"le\" or \"lä\" when it follows a split inside a compound or verb. Examples are -Le|istung (Leistung), Menüle|iste, herunterlä|dt, verlä|sst, Etappenlä|ufen, anzule|hnen, Marketingle|iter and Swedish lä|gre. The deciding factor is a token starting with \"Le/le/lä\" that sits word-internally in German/Scandinavian text, usually after a hyphen or a compound stem. The same letters do not fire it in English.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r183",
+   "nid": 20070,
+   "name": "L19.mlp.2150",
+   "explanation": "Fires in business, marketing or startup writing about the customer problem or need a product addresses. It peaks on \"problem\", \"need\" and the words just before them (\"the\", \"a\", \"solve(s)\", \"address\", \"their\", \"specific\") in phrases like \"the problem it solves\", \"which customer problem do we solve\" and \"address a specific need of your audience\". Context decides: \"problem\" in a math or technical sense should stay weak, and the frame must be a product, brand or content meeting a customer's or audience's needs.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r184",
+   "nid": 5689,
+   "name": "L15.mlp.2105",
+   "explanation": "Fires on the name or pronoun that names the person credited with a statement in journalistic or expository prose, just before a reporting verb. Examples are a surname (Séguin, Dawkins, Beswick, Gladwell, Vilkas), \"He\"/\"She\", or \"The presenter\", followed by verbs like said, describes, explains, suggested, points out or states. The peak is on the last token of the speaker's name, and the reporting verb after it gets a weaker activation. A name in a role other than the one making a claim should not fire.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r185",
+   "nid": 20358,
+   "name": "L19.mlp.2438",
+   "explanation": "Fires on the word stem \"kill\" (kill, Kill, killing, Killers) and sometimes \"dying\", most strongly when it names a killing as an event or is part of a media or pop-culture title (The Killing Fields, Kill Bill, Natural Born Killers, Serial Killers merchandise). The token itself decides; context only changes the strength (higher in film, true-crime and history writing, still strong in gaming uses like \"kill rate\" or \"killing blow\"). Related violence words such as murder or genocide fire weakly or not at all.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r186",
+   "nid": 4034,
+   "name": "L15.mlp.450",
+   "explanation": "Fires where the next word is predicted to start with a specific letter: letter mnemonics like \"A is for\", \"B for\", \"F –\", \"L stands for\", acronym expansions (\"stands for “\"), and alliterative name pairs (\"Breezy Buoy\", \"Bayside Bliss\", \"Sidewalk to Catwalk\"). Activation sits on the connector (is/for/–/to) or the first word of the alliterative pair.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r187",
+   "nid": 19350,
+   "name": "L19.mlp.1430",
+   "explanation": "Fires on the modal-plus-passive phrasing of legal contract clauses, especially governing-law and jurisdiction boilerplate. It peaks on \"be\" in \"shall/will be governed\", \"be interpreted\" or \"be deemed\", with strong values on \"shall\"/\"will\", \"and\" in \"governed by and construed\", and the subject (\"This Agreement\", \"The contract\"). It also fires on \"is to\" in statements of the courts' legal role. The legal-contract register decides, and the auxiliary verbs carry the activation.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r188",
+   "nid": 19481,
+   "name": "L19.mlp.1561",
+   "explanation": "Fires on a container noun that is about to take an 'of + abstract quality' phrase that sets a state or condition, such as \"position(s)\", \"period(s)\"/\"période\", \"time\", \"atmosphere\", or \"one\" in \"to one of\". The typical frames are \"a position of power/authority/strength\", \"a period of prosperity/volatility\" and \"a time of persecution\". The peak lands on the noun, and the preceding article \"a\" fires more weakly. The phrase frame (article or preposition + state noun, followed by 'of'), not the topic, is what triggers it, and it works across languages, including French.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r189",
+   "nid": 6285,
+   "name": "L15.mlp.2701",
+   "explanation": "Fires on a predicate that states a mutual, symmetric relation between two or more things given as a plural or coordinated subject: touch/touching, meet/meeting, contacting, match, similar (Portuguese \"parecidos\", Russian \"схожи\"), \"closely related\" (Russian \"тесно связаны\"), \"combined\", and \"conjunction\" in \"in conjunction with\". The peak is on the relation word itself, where \"each other\", \"with\" or \"to\" could come next; \"with\" or \"to\" after it fires weakly. The deciding property is the reciprocal meaning (A and B in contact, alike or joined), not the topic, and it works across languages.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r190",
+   "nid": 18393,
+   "name": "L19.mlp.473",
+   "explanation": "Fires on the token just before a doubled opening parenthesis \"((\" in math, meaning the model predicts a nested group next. Examples include \"x =\" before \"((x+1)^2 - 3)^2\", \"10\" in \"10((x+5)^2 + 75)\", \"}\" in \"\\\\log_{10}((k-2)!...)\", \"\\\\cdot\" before \"((\\\\mathbf{b}...\", and \"-3\" before \"((x+1)^2 - 1)\". The deciding cue is the expected nested parenthesis, which usually follows substitution steps such as \"substitute into the equation\", rather than any particular operator token.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r191",
+   "nid": 6549,
+   "name": "L15.mlp.2965",
+   "explanation": "Fires on the last word or two of the final item in a long sentence-initial subject made of several listed items (nouns, gerund phrases, titles, quoted phrases). The peak lands just before the main verb that sums the list up, as in \"...hosting virtual events| all contribute\", \"...whether you pre-rinsed the car or not| will change\" or \"...and age or frequent repairs| are all signs\". Weaker activation falls on earlier list items and on the verb or comma after them. Sentence structure decides the firing: the token must close a multi-item subject whose verb has not yet come, and the topic and language (English, Portuguese, Japanese) do not matter.",
+   "move_on": 1,
+   "reconsider": 0
+  },
+  {
+   "id": "r192",
+   "nid": 21455,
+   "name": "L19.mlp.3535",
+   "explanation": "Fires on the words just before or inside phrases about extreme smallness or fineness, such as \"best for tiny or extremely delicate\", \"muy finas\", \"even the smallest\", \"the tiniest\", \"millions of small\" and \"infinitely small\". It is strongest on the setup tokens (\"for\", \"or\", \"even\", \"the\", \"of\", \"but the\") and on intensifiers that lead into small or tiny or fine. It appears mostly in technical text about particles, cleaning, filtration or leak detection that contrasts tiny things with larger ones.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r193",
+   "nid": 20586,
+   "name": "L19.mlp.2666",
+   "explanation": "Fires strongly on a word-initial fragment \"inc\"/\"Inc\"/\"ins\" (also Cyrillic \"ин\") that tokenization split off from a longer word, as in Inc|idents, inc|itations, ins|ultos, Inc|arceration and ин|ую. It works across English, French, Spanish and Russian, and is strongest for \"incidents\" in safety or legal text. The token-level split prefix decides, not the topic; a complete word \"in\" does not fire this pole.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r194",
+   "nid": 5513,
+   "name": "L15.mlp.1929",
+   "explanation": "Fires on the word-initial subword token \"comp\" / \"Comp\" when it starts a longer word or name that is split after \"comp\": compels, compared, compensation, compounding, complications, compelling, Compiz, CompTIA, comp points, and \"comp\" used alone as an abbreviation. The token itself decides this, and it works in any topic or language (Spanish, French, code). The pieces that follow, like \"ared\" and \"ensation\", get only weak activation, and words that do not start with this split piece do not fire.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r195",
+   "nid": 19896,
+   "name": "L19.mlp.1976",
+   "explanation": "Fires on the function words and adjectives that set up a description of a troubled or changing period, before the noun that names the condition. The strongest tokens are \"of\"/\"de\"/\"da\" in \"(in) times of\", \"a time of\", \"en épocas de\" and \"em tempos de\", plus the article and adjective in \"uma preocupante\", \"une profonde\", \"de grave crise\" and \"socio-economic\". It works across English, French, Portuguese and Spanish, and context decides: activation is high when the text describes an era of crisis, strife, unemployment, rising costs, uncertainty or decline, and weak on an ordinary \"of\".",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r196",
+   "nid": 20889,
+   "name": "L19.mlp.2969",
+   "explanation": "Fires on plant-food ingredient words such as nuts, nut butters, seeds, peanut, shea, soy, cocoa bean, carob and pine (needles), and especially on the \"and\" and commas that link them in lists like \"Nuts and Seeds\" or \"lentils, beans, soy products, nuts\". It is strongest in nutrition, diet, agricultural-processing or gardening text that lists nuts, seeds or legumes. The topic decides it: the whole list gets activation, not just the noun.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r197",
+   "nid": 6495,
+   "name": "L15.mlp.2911",
+   "explanation": "Fires strongly on the \"is\"/\"are\" right after a subject noun in a rule or notice that states whether an activity is permitted or encouraged, such as \"Multiple submissions are allowed\", \"walk-ins are welcome\", \"Commercial uses ... are strictly prohibited\", \"swearing is ok\", \"highlights are acceptable\" or \"Early booking is recommended\". The subject noun (an activity like use, submission, booking or work) also shows weaker negative activation. The key context is a policy, guideline or permissions statement where the copula leads into a permission or prohibition word, and it works in other languages too (Portuguese \"é desejada\").",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r198",
+   "nid": 6853,
+   "name": "L15.mlp.3269",
+   "explanation": "Fires in Chinese and English narrative on the connective or subject that comes right before someone leaves, ends something or departs. The strongest tokens are 就, 先, \"and\", \"before\", \"be\" and \"we\", with weaker spread onto the departure phrase itself (分手, 走, 失陪, walked off, storms out, went home, on your way, end). Context decides: the text has to be leading up to a person exiting or wrapping up (shook his head and walked off; 收拾一下就跟你走). The same connectives in other contexts stay silent.",
+   "move_on": 2,
+   "reconsider": 0
+  },
+  {
+   "id": "r199",
+   "nid": 4152,
+   "name": "L15.mlp.568",
+   "explanation": "Fires on content nouns, especially abstract ones, in non-English text (Spanish, Portuguese, Arabic): \"influencias\", \"explicación\", \"funções\", \"características\", \"efeitos\", \"vida\", \"rasgos\". The peak is on the noun after an article or possessive, and English nouns do not fire it.",
+   "move_on": 0,
+   "reconsider": 0
+  },
+  {
+   "id": "r200",
+   "nid": 19328,
+   "name": "L19.mlp.1408",
+   "explanation": "Fires on the word just before a verb of making or creating (create, make, produce, develop, design, craft, erstellen, издать), when the sentence is about who makes something or how a product, artifact or document gets produced. The peak usually lands on the slot right before that verb: 'required [to] make', 'responsibility [of] creating', 'they [had] designed', 'vaccine [is] created', 'expert[ly] crafted', 'selbst [erstelltes]', 'были [изданы]'. The production context decides whether it fires. The same function words ('to', 'is', 'had') stay silent when no creation verb follows or is expected, and this holds across English, German and Russian.",
+   "move_on": 0,
+   "reconsider": 0
+  }
+ ]
+}
