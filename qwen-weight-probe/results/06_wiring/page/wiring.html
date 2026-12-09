@@ -79,7 +79,7 @@ aside.pane { padding: 14px; display: grid; gap: 12px; position: sticky; top: cal
 <div class="wrap">
   <header>
     <h1>Qwen3.5-0.8B Wiring Map</h1>
-    <p class="sub">How every MLP neuron and attention head in Qwen3.5-0.8B connects to the others through the residual stream, worked out from the weights alone. 86,352 components across 24 layers. Start from the loop direction <b>u</b> behind the Sparks Exp 8 edit, or search for any component.</p>
+    <p class="sub">How every MLP neuron and attention head in Qwen3.5-0.8B connects to the others through the residual stream, worked out from the weights alone. 86,352 components across 24 layers. Start from the loop direction <b>u</b> behind the Sparks Exp 8 edit, or search for any component. MLP neurons in layers 14–20 also show their entry from the neuron atlas, which records what each one fires on.</p>
     <span class="flag">Static wiring from weights · not a trace of any input</span>
   </header>
 
@@ -181,9 +181,26 @@ function layerData(l) {
 }
 async function comp(id) {
   const I = info(id), row = (await layerData(I.l))[I.local];
-  return { ...I, plus: row[0], minus: row[1], out: row[2], in: row[3], ucos: row[4] };
+  return { ...I, plus: row[0], minus: row[1], out: row[2], in: row[3], ucos: row[4], atlas: row[5] ?? null };
 }
 const isEdited = (id) => S.editedSet.has(id);
+const ATLAS_URL = "https://claude.ai/artifact/L2wAL7d1KqCFwjy6zqzD82";
+function atlasHtml(c) {
+  if (c.kind !== "mlp" || c.l < 14 || c.l > 20) return "";
+  const a = c.atlas;
+  if (!a) return "";
+  if (a[0] === "dead") return `<p class="label">Neuron atlas</p><p class="note">This neuron rarely fires on the atlas corpus, so it was not explained.</p>`;
+  const [dom, blind, job, text, reasoning] = a;
+  const link = `${ATLAS_URL}#L${c.l}-mlp-${c.idx}`;
+  return `<p class="label">Neuron atlas (level 3, what it fires on)</p>
+    <dl class="kv">
+      <dt>stronger pole</dt><dd>${dom > 0 ? "positive" : "negative"}${reasoning ? ", reasoning-only" : ""}</dd>
+      <dt>blind test</dt><dd>${blind == null ? "test failed" : `${blind}/10 passages fired it`}</dd>
+      <dt>job label</dt><dd>${esc(job || "unknown")}</dd>
+    </dl>
+    <p class="note" style="color:var(--ink)">${esc(text || "No explanation (the explain step failed).")}</p>
+    <a class="note" href="${link}" target="_blank" rel="noopener">Open in the neuron atlas: snippets, test passages ↗</a>`;
+}
 const signClass = (g) => (g > 0 ? "pos" : g < 0 ? "neg" : "zero");
 
 // ---- lookup panel
@@ -210,6 +227,7 @@ async function select(id, recenter = false) {
       <dt>cos with u15</dt><dd>${c.ucos > 0 ? "+" : ""}${c.ucos.toFixed(3)}${Math.abs(c.ucos) > 0.1 ? " (strong)" : ""}</dd>
       <dt>map cluster</dt><dd>#${cl} (${S.meta.clusters[cl].n.toLocaleString()} components)</dd>
     </dl>
+    ${atlasHtml(c)}
     <p class="label">Promotes when written</p>${tokList(c.plus)}
     <p class="label">Suppresses</p>${tokList(c.minus)}
     <p class="label">Strongest outputs (later readers)</p>${edgeList(c.out, "None. Layer 23's MLP is the last component before the output.")}

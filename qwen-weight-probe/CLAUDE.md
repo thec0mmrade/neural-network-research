@@ -40,7 +40,7 @@ Use nix-shell for everything, never pip, uv or venv.
   - Stages run in order: `build → hubs → edges → uhood → umap → lens → export`.
   - All stages except `lens` run in the CPU shell. The module caps BLAS and numba at 4 threads, so it can run alongside GPU jobs without the all-core load that crashed the machine.
   - `lens` needs the GPU shell. It takes seconds.
-  - `export` writes `results/06_wiring/page/data/` (meta.json + one file per layer). The page `results/06_wiring/page/wiring.html` fetches those files, so view it through a web server (`python -m http.server` in `page/`), not as a local file.
+  - `export` writes `results/06_wiring/page/data/` (meta.json + one file per layer). `atlas` then adds each L14–L20 MLP neuron's level-3 atlas entry (dominant explanation, blind score, job; field 5 of its row) and must be rerun after every `export`. The page shows it in the lookup panel with a link to the atlas page. The page `results/06_wiring/page/wiring.html` fetches those files, so view it through a web server (`python -m http.server` in `page/`), not as a local file.
 - `src/probe/circuit.py`: the level-4 looping circuit, written up in `results/08_circuits/looping.md`. Stages run in order: `attn → upstream → downstream → ablate → confirm <cond>`, all in the GPU shell.
   - Full backprop through the model runs out of memory on 12 GB, because the torch fallback for linear attention keeps too many intermediates. Stage 2 therefore uses direct-path attribution: one no-grad forward, plus a gradient through a single MLP with the per-token RMS scale frozen.
   - Capture hooks index full-sequence positions. Never call a hooked module again on a subset of tokens, or the hook fires again and indexes out of range.

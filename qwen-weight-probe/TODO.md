@@ -39,6 +39,7 @@ Static "virtual connections" through the residual stream, extending the Phase 3 
 - The hub check found no dominant direction, so no deflation was needed.
 - The lens labels for early and middle layers are weak (a logit-lens limit).
 - Published as a private artifact: https://claude.ai/artifact/1ZVbko75gvYQxnSZfEYAVU
+- **2026-12-09:** the lookup panel now shows each L14–L20 MLP neuron's atlas entry (what it fires on, blind score, job) with a link to its atlas card, through the new `wiring atlas` step. The weights-only map itself is unchanged.
 
 - [x] Write directions for each component:
   - MLP neuron: `down_proj` column;

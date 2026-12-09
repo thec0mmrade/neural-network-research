@@ -2,6 +2,7 @@
 
     nix-shell nix/cpu-shell.nix --run 'python -m probe.wiring <stage>'
 stages: build -> hubs -> edges -> uhood -> umap        (lens: GPU shell, after the steering sweep)
+page:   export -> atlas   (atlas joins the level-3 atlas into the page data; rerun it after every export)
 
 Components: 86,016 MLP neurons + 336 attention heads (48 full-attention, 288 linear-attention).
 Edge score between a writer W (1024 x m) and a reader R (r x 1024), both Frobenius-normalized:
@@ -436,7 +437,48 @@ def cmd_export(n_edges=8, n_tok=5):
     print(f"exported meta.json ({os.path.getsize(pd / 'meta.json') / 1e6:.2f} MB) + 24 layer files; total {total / 1e6:.1f} MB")
 
 
+# ---------------------------------------------------------------- step 7b: join the level-3 atlas into the page data
+def cmd_atlas():
+    """Append each L14-L20 MLP neuron's atlas entry to its row in page/data/L14..L20.json (field 5; re-runnable).
+
+    Entry: [dominant sign, blind-maximum hits /10 (None if the test failed), job, dominant explanation,
+    reasoning-only flag], or ["dead"] for a neuron the atlas skipped. Heads and other layers get None.
+    """
+    pd = OUT / "page" / "data"
+    meta = json.loads((pd / "meta.json").read_text())
+    atlas = {}
+    for line in open(RESULTS / "07_atlas" / "atlas_neurons.jsonl"):
+        r = json.loads(line)
+        atlas[(r["layer"], r["idx"])] = r
+    n = 0
+    for l in range(14, 21):
+        f = pd / f"L{l:02d}.json"
+        rows = json.loads(f.read_text())
+        nh = meta["nheads"][l]
+        for local, row in enumerate(rows):
+            entry = None
+            if local >= nh:
+                r = atlas[(l, local - nh)]
+                if r["status"] == "dead":
+                    entry = ["dead"]
+                else:
+                    dom = r.get("positive") if r.get("dominant") == 1 else r.get("negative")
+                    dom = dom or {}
+                    s = r.get("scores") or {}
+                    text = dom.get("explanation")
+                    if text:   # a few explanations quote U+FFFD itself; the artifact host refuses the raw character
+                        text = text.replace("\ufffd", "U+FFFD")
+                    entry = [r.get("dominant"), s.get("blind_maximum"), s.get("job") or dom.get("job"),
+                             text, dom.get("context") == "reasoning"]
+                    n += 1
+            del row[5:]
+            row.append(entry)
+        f.write_text(json.dumps(rows, separators=(",", ":"), ensure_ascii=False))
+    print(f"atlas entries for {n:,} live neurons in L14-L20")
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1]
     {"build": cmd_build, "hubs": cmd_hubs, "uhood": cmd_uhood, "umap": cmd_umap, "lens": cmd_lens, "export": cmd_export,
+     "atlas": cmd_atlas,
      "edges": lambda: cmd_edges(int(sys.argv[2]) if len(sys.argv) > 2 else 0)}[cmd]()
