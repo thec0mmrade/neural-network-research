@@ -46,9 +46,9 @@ Never use pip, uv, or venv. From `qwen-weight-probe/`:
 - Generation: batch ≤ 32 at 4K tokens — batch 64 runs out of memory on the eager full-attention path. Always set `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`.
 - Full backprop through the model runs out of memory (the torch fallback for linear attention keeps too many intermediates). `probe.circuit`'s direct-path attribution is the deliberate workaround, not a hack to remove.
 
-## Live job: the level-3 atlas run
+## The level-3 atlas run (complete)
 
-A weeks-long atlas run (`python -m probe.atlas run --parallel 3`) has been live since 2026-11-20 and shares the GPU and the Claude Max allowance with anything else you start. Before GPU work, check it:
+The atlas run (`python -m probe.atlas run --parallel 3`) ran from 2026-11-20 to 2026-12-09 and is complete; its report is `qwen-weight-probe/results/07_atlas.md`. If it is ever restarted, it shares the GPU and the Claude Max allowance with anything else you start. Before GPU work, check nothing is running:
 
 ```sh
 pgrep -af "probe.atlas run"

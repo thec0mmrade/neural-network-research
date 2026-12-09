@@ -6,13 +6,13 @@ This project analyzes the weights of Qwen3.5-0.8B and the "Sparks of Weight-Spac
 - **Open work:** the map levels in `TODO.md`.
 - **Running anything:** see `CLAUDE.md`. Everything runs in nix-shell; never use pip, uv or venv.
 
-## Level 3 atlas: resuming the run
+## Level 3 atlas
 
-**Status (2026-12-01):** the full run is going. It started on 2026-11-20 after pilot v2 was approved.
+**Status (2026-12-09): complete.** The run started on 2026-11-20 after pilot v2 was approved and finished on 2026-12-09. The report is `results/07_atlas.md`, with one record per neuron in `results/07_atlas/atlas_neurons.jsonl`; it is written up in `results/FINDINGS.md`, result 13. The instructions below are kept for any rerun.
 - The corpus and recording stages are done.
 - Pilot v2 passed: blind maximum 66.5%, against AC's 76%. The report is in `results/07_atlas/pilot/v2/report.md`.
-- **Layers 15, 19 and 18 are done** (blind maximum / near miss / distant: 66.8 / 5.2 / 0.25%, 71.9 / 4.0 / 0.09%, 69.2 / 3.4 / 0.20%; AC: 76 / 11 / ~1). Layer 16 is in its test step; 17, 14 and 20 follow. Results are in `results/FINDINGS.md`, result 13.
-- **Since 2026-11-30 the run uses `--parallel 3`** (three Claude calls at once, R42). Relaunch with the same flag to keep that speed; leaving it out falls back to one call at a time with the same results.
+- **All seven layers (14–20) are done:** 22,634 live neurons, 61 failed. Blind maximum 69.3%, near miss 4.3%, distant 0.2% (AC: 76 / 11 / ~1); per layer 55.5% (L14) to 75.9% (L16).
+- **From 2026-11-30 the run used `--parallel 3`** (three Claude calls at once, R42). Relaunch with the same flag to keep that speed; leaving it out falls back to one call at a time with the same results.
 - **Cost:** about 10,000 neurons per week of Max allowance, so the whole run (22,634 neurons) takes about 2–2.5 weeks of it. Scoring runs on the GPU and is free. The earlier 7–10 week estimate predates the refusal fix R39.
 - The progress counter counts 3 steps per neuron (explain, test, score), and it doesn't move during a layer's test step. The viewer shows that step on its own line under the layer instead (`tests 830/3255  195/h  ~12h left  haiku 3  failed 0`), counted from the layer's test files.
 

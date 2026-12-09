@@ -10,7 +10,7 @@ This folder is mainly a **reading collection**, with one experiment subproject. 
 - `qwen-weight-probe/`: a Python subproject that tests those conclusions on the real model. It analyzes Qwen3.5-0.8B and the Sparks Exp 8 weight edit, then runs causal checks on the GPU.
   - It has its own `CLAUDE.md`, the source of truth for how to run it. Everything runs in nix-shell.
   - Results are in `qwen-weight-probe/results/`; start with `FINDINGS.md`.
-  - The level-3 neuron atlas (layers 14–20) has been running since 2026-11-20 and will take weeks. Its status and how to resume it are in `qwen-weight-probe/README.md`.
+  - The level-3 neuron atlas (layers 14–20) ran from 2026-11-20 to 2026-12-09 and is complete. The report is `qwen-weight-probe/results/07_atlas.md`, written up as FINDINGS result 13.
   - Level-4 circuit write-ups are in `qwen-weight-probe/results/08_circuits/`: `looping.md` (the u axis and copy heads) and `closing.md` (the `</think>` decision).
 
 The PDFs are saved articles (browser "print to PDF" exports) about neural network interpretability and weight-space editing:

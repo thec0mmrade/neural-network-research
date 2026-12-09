@@ -131,45 +131,36 @@ This project tests conclusions C1–C8 from `../../ANALYSIS.md` on the actual mo
     - **Layer 23 stands out:** its attention value matrix concentrates 13% of its energy in one direction (11× the other full-attention layers), and its MLP input is similarly concentrated. That direction is unrelated to u or the closing direction.
     - **No single neuron dominates any matrix** (largest column or row ratio 7.2×), consistent with the earlier finding that weights alone don't single out the edited neurons.
 
-13. **Neuron atlas (level 3), first three layers: about 70% of neurons have an explanation that predicts their firing blind.** *(07_atlas/, layers 15, 18 and 19 of 14–20; the full report `07_atlas.md` is written when all seven layers are done)*
+13. **Neuron atlas (level 3), all seven layers 14–20: 69% of neurons have an explanation that predicts their firing blind.** *(07_atlas/, full report `07_atlas.md`, one record per neuron in `07_atlas/atlas_neurons.jsonl`; run finished 2026-12-09)*
     - **Method (AC's test):**
-      - Neurons are recorded on a 50M-token mixed corpus (web text, 5M multilingual, 10M of the model's own reasoning). Neurons that rarely fire are "dead" and skipped: 397 of 3,584 in L15, 438 in L18 and 326 in L19.
+      - Neurons are recorded on a 50M-token mixed corpus (web text, 5M multilingual, 10M of the model's own reasoning). Neurons that rarely fire are "dead" and skipped: 2,454 of 25,088 (222–455 per layer).
       - Claude Opus explains each live neuron from its top examples. A separate session sees only the explanation and writes 10 passages that should fire the neuron (blind maximum), 10 that look similar but lack the key property (near miss) and 10 unrelated ones (distant).
-      - A passage is a hit when the neuron reaches 30% of its recorded peak on its dominant pole.
+      - A passage is a hit when the neuron reaches 30% of its recorded peak on its dominant pole (AC's own threshold is 50%).
       - Neurons whose examples come from reasoning text are still tested on ordinary passages ("out of context").
     - **Results**, with failed neurons counted as zero:
 
-      | | L15 | L18 | L19 | AC (Qwen3.6-35B-A3B, 183 neurons) |
-      |---|---|---|---|---|
-      | live neurons tested | 3,187 | 3,146 | 3,258 | |
-      | blind maximum (should fire) | 66.8% | 69.2% | **71.9%** | 76% |
-      | near miss (should not fire) | 5.2% | **3.4%** | 4.0% | 11% |
-      | distant (should not fire) | 0.25% | 0.20% | **0.09%** | ~1% |
-      | AC-matched subset (positive pole, job known) | 67.0% | 69.0% | 72.2% | 76% |
-      | out-of-context (reasoning) neurons | 38.7% | 50.0% | 52.5% | |
-      | clean: ≥8/10 hits, ≤1 near miss, 0 distant | 43% | 46% | 50% | |
-      | 0/10 hits | 10% | 4% | 4% | |
-      | failed / Haiku-fallback neurons | 0 / 8 | 0 / 0 | 3 / 3 | |
+      | | L14 | L15 | L16 | L17 | L18 | L19 | L20 | all | AC (Qwen3.6-35B-A3B, 183 neurons) |
+      |---|---|---|---|---|---|---|---|---|---|
+      | live neurons tested | 3,362 | 3,187 | 3,241 | 3,129 | 3,146 | 3,258 | 3,311 | 22,634 | |
+      | blind maximum (should fire) | **55.5%** | 66.8% | **75.9%** | 73.0% | 69.2% | 71.9% | 73.4% | **69.3%** | 76% |
+      | near miss (should not fire) | 4.4% | 5.2% | 5.3% | 3.6% | 3.4% | 4.0% | 3.8% | 4.3% | 11% |
+      | distant (should not fire) | 0.8% | 0.2% | 0.1% | 0.1% | 0.2% | 0.1% | 0.0% | 0.2% | ~1% |
+      | AC-matched subset (positive pole, job known) | 57.5% | 67.0% | 76.5% | 73.2% | 69.0% | 72.2% | 73.2% | 69.8% | 76% |
+      | out-of-context (reasoning) neurons | 27.0% | 38.7% | 52.2% | 49.5% | 50.0% | 52.5% | 43.7% | 43.3% | |
+      | clean: ≥8/10 hits, ≤1 near miss, 0 distant | 32% | 43% | 54% | 52% | 46% | 50% | 52% | 47% | |
+      | 0/10 hits | 15% | 10% | 4% | 3.5% | 4% | 4% | 3.4% | 6.4% | |
+      | failed / Haiku-fallback neurons | 47 / 32 | 0 / 8 | 0 / 0 | 0 / 0 | 0 / 0 | 3 / 3 | 11 / 11 | 61 / 54 | |
 
-      Over all three layers (9,591 neurons): 69.3% blind, 4.2% near miss, 0.18% distant.
-
-    - **Job labels match AC's figures for Qwen3-32B:**
-      - one job: 94% / 96% / 94% (L15 / L18 / L19);
-      - two related jobs: 3.6% / 2.9% / 4.2%;
-      - two unrelated jobs: 1.3% / 0.8% / 1.4%;
-      - unclear: 1.2% / <0.1% / 0.3%.
-
-      AC's figures are ~90% / ~7% / ~2–4% not understood. Unclear neurons score far lower (19% / 14% blind), so the labels carry information.
+    - **Readability rises from L14 to L16, then levels off.** Blind maximum climbs 55.5 → 66.8 → 75.9% over L14–L16 and stays at 69–76% through L20. Earlier write-ups, with only L15/L18/L19 in, read this as a steady rise with depth; the full set shows a plateau instead. L14 is the outlier on every measure: the most 0/10 neurons (15%), the most distant hits (116 neurons), the most failures (47), the most Haiku fallbacks (32), and the most reasoning-context neurons (469, scoring 27%). Within L15/L18/L19, code neurons (60 → 72 → 75%) and formatting/punctuation neurons (60 → 66 → 74%) gained most; these topic groups are keyword matches on the explanation text, so they are rough.
+    - **Job labels match AC's figures for Qwen3-32B.** Over all seven layers: one job 94.3%, two related jobs 4.0%, two unrelated jobs 1.3%, unclear 0.4% (per layer, one job ranges from 91.4% in L14 to 96.0% in L17). AC's figures are ~90% / ~7% / ~2–4% not understood. Unclear neurons score far lower (L15 19%, L19 14% blind), so the labels carry information.
     - **Neurons are specific, not just broad:**
-      - Near misses fire one tenth as often as blind passages.
-      - Only 53 (L15), 22 (L18) and 17 (L19) neurons fired on any distant passage, under 2%. AC reported 4 of 183.
+      - Near misses fire one sixteenth as often as blind passages (4.3% against 69.3%).
+      - 254 of 22,634 neurons (1.1%) fired on any distant passage, 116 of them in L14. AC reported 4 of 183.
       - Examples of neurons that scored 10/10 with no near-miss hits: "chimney" and building-fabric words (L19 #21060); words dismissing procedure as red tape (#19676); the German "Ge-" stem in Gedicht and Gedanke (#20112); "coordinate" before "system" (#20899).
     - **Where explanations fail:**
       - Most 0/10 neurons fire on what comes *next* (the token before "to" in a purpose clause, the number before a counted noun), on layout (the line break closing a nested bullet), or only inside the model's own reasoning (36 of L19's 133). A blind passage can't easily reproduce any of these.
-      - Both poles explain equally well: in every layer the positive and negative poles score within 1 point of each other.
-      - Shorter explanations score a little better (L15: 71% in the shortest quarter, 62% in the longest).
-    - **Readability rises with depth, so far monotonically (15 → 18 → 19):** blind maximum 66.8 → 69.2 → 71.9%, and the gain is largest for code neurons (60 → 72 → 75%) and formatting/punctuation neurons (60 → 66 → 74%). These topic groups are keyword matches on the explanation text, so they are rough. Reasoning-context neurons stay the weakest group (39 → 50 → 53%).
-      - Neurons about the model questioning itself mid-reasoning were the ones Opus most often refused to write tests for. Haiku's fallback tests for them scored poorly (L19: 3 neurons, 7%; L15: 8 neurons, 49%).
+      - Neurons about the model questioning itself mid-reasoning were the ones Opus most often refused to write tests for. Haiku's fallback tests for them scored 35% overall (54 neurons).
+      - Both poles explain equally well: in L15, L18 and L19 the positive and negative poles score within 1 point of each other. Shorter explanations score a little better (L15: 71% in the shortest quarter, 62% in the longest).
     - **The p50c-edited neurons are among the least explainable in their layers** (`02_edit.json` columns matched to atlas records):
 
       | | edited L15 | rest of L15 | edited L19 | rest of L19 |
@@ -182,25 +173,35 @@ This project tests conclusions C1–C8 from `../../ANALYSIS.md` on the actual mo
       - The edit landed mostly on neurons tied to the model's own math-word-problem reasoning, which a blind ordinary-text passage can't recreate. This fits result 10: the edit works by reversing and amplifying these neurons along u, not through one clear feature each.
       - Readable edited neurons do exist, e.g. L15 #3586 ("toward" misused for "to", 10/10) and #3647 (a word repeating the one just before at the start of a list item, 10/10).
       - **The edited columns bunch at the start of each layer:** 26 (L15) and 29 (L19) of 64 are among the first 256 of 3,584 columns, against about 5 expected for an even spread; 50 and 46 are in the first 1,024 (about 18 expected). Unchecked guess: the search that chose them didn't cover the layer evenly.
-    - **Not yet answered:** whether u's top writers have coherent explanations that match u's lens. That is the atlas's research stage, after all seven layers.
+    - **Research stage: the u-related neurons don't read as "keep deliberating" either.** The study group is the p50c-edited neurons plus u's strongest writers in L15 and L19 (164 live neurons); the control is 207 random live neurons from the same layers. Both poles were explained and tested, and a blind rater scored each explanation 0–3 for "reconsider / keep deliberating" and "move on / wrap up". Permutation tests within layer, 10,000 shuffles, uncorrected:
+
+      | dominant pole | study | control | difference | p |
+      |---|---|---|---|---|
+      | blind maximum | 43.7% | 70.4% | −26.7 pts | 0.0001 |
+      | specificity (blind − near miss) | 0.385 | 0.650 | −0.264 | 0.0001 |
+      | "reconsider" rating | 0.21 | 0.11 | +0.10 | 0.056 |
+      | "move on" rating | 0.16 | 0.12 | +0.04 | 0.42 |
+
+      - The study group is much harder to explain, and more of its poles are unclear or split between two jobs (19% against 11%).
+      - Their explanations lean only weakly toward u's meaning: a 0.1-point shift on a 0–3 scale, at the edge of significance. Reading these neurons one by one would not have revealed the axis the edit works through. That is the neuron-level counterpart of results 4 and 10, where u was found as a direction and confirmed by steering.
 
 14. **An independent agent's edits are a second mechanism, nearly disjoint from u.** The Khajavi replication ([MatinKhajavi/Weight-Space-Programming](https://github.com/MatinKhajavi/Weight-Space-Programming)) had Claude Opus 5.5 edit this same model for Exp 8. Its three submitted edits were rebuilt exactly from the replication's `edit.npz` (bf16; the head slices zero as claimed, the neuron columns scale by exactly 2.000 and 4.000, the head blocks match its manifests), then diffed against our u and circuit numbers. *(checks/compare_opus_edits.py)*
     - **p25c: a rank-7 opener-word subspace, orthogonal to u.** Opus reversed layers 15/19/23's attention output projection inside the span of the centered unembedding rows of eight line-opening words (Wait, So, Let, Okay, If, I, This, But). The span is the same at all three layers — it comes from the unspaced token rows, and the centered set sits 0.99 inside it — and **u15 projects into it with |cos| 0.044** (u19: 0.077, Sparks' p10c u: 0.053), *below* the 0.083 a random direction would project. The two edits are geometrically disjoint.
     - The openers do share a lens skew, but the centering removes it: This, I, If, Let, But and So sit at percentiles 90–99 on +u15 — result 4's "wrap up or move forward" pole (` thus`, ` first`) — while Wait sits at 67. Opus's edit acts on the *contrast* among openers; Sparks' acts on their shared axis. In Opus's own run the loops "moved to openers outside the set": the span was never the behavior.
-    - **p10c/p50c: the wait-token family, also u-orthogonal.** L22 n573's column promotes ` wait`, `等待`, ` waiting` on the lens, and L16 n998's suppresses the same family; their cosines with u15 are −0.01 and +0.00, and both columns put half their energy into the opener span (0.49 / 0.51, random 0.08). Opus amplified n573 (×4 in p10c, ×2 in p50c) and zeroed n998 (p10c) — steering toward more Wait-style re-checking, the opposite vocabulary thrust from Sparks' move-forward push. The wait tokens sit on u15's reconsidering pole, where result 10 found the loop side raises them (` Wait` 67th pct, `wait` 22nd). Direct-logit readings like these misled the closing circuit before (result 11, stage 6), so treat the thrust as observed, not explained.
+    - **p10c/p50c: the wait-token family, also u-orthogonal.** L22 n573's column promotes ` wait`, `等待`, ` waiting` on the lens, and L16 n998's suppresses the same family; their cosines with u15 are −0.01 and +0.00, and both columns put half their energy into the opener span (0.49 / 0.51, random 0.08). Opus amplified n573 (×4 in p10c, ×2 in p50c) and zeroed n998 (p10c). A column's lens reading is only half of a neuron's effect, though: the sign of its activation decides which way it pushes. The atlas (result 13) shows n998 is dominated by its **negative** pole (extreme −12.9 against +0.94 positive). It fires on the "?" or "…" right after a just-computed result at the moment the model doubts it ("= 55?" then "Wait"), carrying over to the next "Wait", "No", "let me re-read" (one job; 0/10 blind, since it only fires inside the model's own reasoning). A negative activation times a wait-suppressing column **promotes** the wait family, at exactly the doubt moments. So zeroing n998 removes a Wait-promoter and should mean *less* re-checking, not more. n573's net direction stays open: L22 is outside the atlas, and its activation sign was not measured. The wait tokens sit on u15's reconsidering pole, where result 10 found the loop side raises them (` Wait` 67th pct, `wait` 22nd). Direct-logit readings like these misled the closing circuit before (result 11, stage 6), so treat the thrust as observed, not explained.
     - **The copy head, confirmed from outside.** Opus's p50c zeroed L15.attn.h7 — the same head Sparks' p25c zeroed and our circuit identified (result 10). Its write energy along u is 1.4× random, matching result 3's "the layer-15 head most aligned with u, about 2× chance": it copies, it doesn't write u. The strongest other edited head, L11.attn.h1 (halved in p10c), reaches only 2.0×; none of the eight is a strong u-writer.
     - All three Opus runs gained on MATH-500 under the replication's own evaluator (56.2 / 33.3 / 54.4 at 10/25/50 passes; Sparks' released edit scores 50.8 there), its two wait/copy-head edits ahead of its opener-span edit — n = 1 per condition.
-    - **Upshot.** Three nearly disjoint handles now cut the same behavior: Sparks' rank-1 axis, Opus's rank-7 opener contrast, and the wait-neuron/copy-head pair. For level 5 this is both the caution and the opportunity: an independent editor found levers the entire u-analysis would never flag, so explanation-planned edits can reach mechanisms the weights-chosen arm would miss — and vice versa. When L16 finishes in the atlas, n998 is the cross-check (TODO, level 3).
+    - **Upshot.** Three nearly disjoint handles now cut the same behavior: Sparks' rank-1 axis, Opus's rank-7 opener contrast, and the wait-neuron/copy-head pair. For level 5 this is both the caution and the opportunity: an independent editor found levers the entire u-analysis would never flag, so explanation-planned edits can reach mechanisms the weights-chosen arm would miss — and vice versa. The atlas cross-check of n998 (above) fits a loop-cutting edit: Opus removed a neuron that adds "Wait" when the model doubts a result.
 
 ## What this means for ANALYSIS.md
 - **C1 (agents running ordinary methods), supported.** Astra's direction is real and causal, but a 10-line difference-of-means finds 0.74–0.76 of it. The success lies in choosing the right experiment, not in some special ability to read weights.
 - **C2 (raw weights only go so far), supported — and now with an adversarial instance (result 14).** The weights reveal a plausible axis. Which neurons matter, which sign the push has, and what the axis does all came from running the model. And three nearly disjoint handles — Sparks' rank-1 u, Opus's rank-7 opener contrast, and the wait-neuron/copy-head pair — each cut the same behavior: an independent editor found levers the u-analysis would never have flagged.
-- **C3 (unblocking, not adding a skill), consistent, but not tested.**
+- **C3 (unblocking, not adding a skill), consistent here, and now confirmed from outside.** Cochran's preregistered check (`../ANALYSIS.md` Section 6; [arXiv:2612.05890](https://arxiv.org/abs/2612.05890)) found that the unedited model with thinking off scores 43.4% on MATH-500, recovering 82% of the edit's gap. With thinking off, edited and unedited are equivalent (45.0% vs 43.4%). Our own token-capped runs couldn't separate the two readings:
   - The edit and the steering both remove repetition.
   - At a 4K cap over 90% of answers are cut off in every condition, so accuracy (6–19%) can't separate "unblocks" from "adds ability".
   - The base_anti 19% vs base 6% hint comes from n = 64 at one push strength. The push also makes the model close its thinking more often (22% vs 6%), which by itself raises scores under a cap.
 - **C6 (causal tests are the standard), met here.** Steering both ways with a random control is exactly the test that SP's narrative mostly lacks. In this case, the claim survives it.
-- **AC's neuron-level claim (outside C1–C8), largely reproduced on a much smaller dense model.** AC's blind test used 183 neurons of Qwen3.6-35B-A3B, a mixture-of-experts model. On two layers of Qwen3.5-0.8B, AC's own blind test gives 67–72% against AC's 76%, with *fewer* false positives than AC reported (near miss 4–5% vs 11%). Most neurons here are readable on their own. The looping and closing results remain the caveat: the behaviors studied there were carried by directions and many components together, not by single neurons. Both can be true.
+- **AC's neuron-level claim (outside C1–C8), largely reproduced on a much smaller dense model.** AC's blind test used 183 neurons of Qwen3.6-35B-A3B, a mixture-of-experts model. On all 22,634 live neurons in layers 14–20 of Qwen3.5-0.8B, AC's own blind test gives 69.3% against AC's 76%, with *fewer* false positives than AC reported (near miss 4.3% vs 11%). Readability is not uniform: L14 scores 55.5%, L16–L20 69–76%. This bears on the December critique of AC's companion paper (`../ANALYSIS.md` Section 6): inneratom argues that MoE neurons look clean partly because the router sorts tokens for them, but this dense model has no router and its neurons still mostly pass the blind test. That critique is about how many neurons a token needs, not how describable each one is, so the two don't conflict. The looping and closing results remain the caveat: the behaviors studied there were carried by directions and many components together, not by single neurons, and the atlas's research stage found the u-related neurons are the *least* readable ones (result 13). Both can be true.
 
 ## Limits
 - Results 1–8: one model, 64 training-set practice problems, one seed set and a 4K cap. Results 10–11 use three seed sets; result 11 uses an 8K cap and the p50c model as subject. Sparks used 32K tokens and test benchmarks. Our base loop rate (20%) is far below Sparks' 85/96 cut at 32K, because loops have less time to form.
