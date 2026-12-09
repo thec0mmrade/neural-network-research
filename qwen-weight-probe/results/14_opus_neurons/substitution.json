@@ -1,0 +1,82 @@
+{
+ "base": {
+  "per_1k_words": {
+   "Wait": 13.84,
+   "Hmm": 0.0,
+   "But": 1.66,
+   "Actually": 0.8,
+   "Alternatively": 0.08,
+   "Let me check/verify/re-": 1.0,
+   "double-check": 0.51,
+   "Hold on": 0.1,
+   "No,": 3.08,
+   "mistake": 0.09
+  },
+  "close_pos_median": 1169.5,
+  "answer_tokens_median": 235.5
+ },
+ "rand": {
+  "per_1k_words": {
+   "Wait": 13.63,
+   "Hmm": 0.0,
+   "But": 1.79,
+   "Actually": 0.85,
+   "Alternatively": 0.07,
+   "Let me check/verify/re-": 0.98,
+   "double-check": 0.57,
+   "Hold on": 0.12,
+   "No,": 3.13,
+   "mistake": 0.1
+  },
+  "close_pos_median": 1381.0,
+  "answer_tokens_median": 286.5
+ },
+ "z998": {
+  "per_1k_words": {
+   "Wait": 3.08,
+   "Hmm": 0.0,
+   "But": 2.56,
+   "Actually": 0.6,
+   "Alternatively": 0.16,
+   "Let me check/verify/re-": 0.45,
+   "double-check": 0.67,
+   "Hold on": 0.0,
+   "No,": 2.39,
+   "mistake": 0.09
+  },
+  "close_pos_median": 1215.5,
+  "answer_tokens_median": 270.0
+ },
+ "x573": {
+  "per_1k_words": {
+   "Wait": 0.01,
+   "Hmm": 0.0,
+   "But": 0.96,
+   "Actually": 0.19,
+   "Alternatively": 0.08,
+   "Let me check/verify/re-": 0.26,
+   "double-check": 0.78,
+   "Hold on": 0.01,
+   "No,": 2.76,
+   "mistake": 0.05
+  },
+  "close_pos_median": 2530.0,
+  "answer_tokens_median": 311.0
+ },
+ "opus": {
+  "per_1k_words": {
+   "Wait": 0.03,
+   "Hmm": 0.0,
+   "But": 1.72,
+   "Actually": 0.26,
+   "Alternatively": 0.15,
+   "Let me check/verify/re-": 0.22,
+   "double-check": 0.79,
+   "Hold on": 0.0,
+   "No,": 2.36,
+   "mistake": 0.07
+  },
+  "close_pos_median": 2685.5,
+  "answer_tokens_median": 308.0
+ }
+}

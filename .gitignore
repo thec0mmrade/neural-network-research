@@ -31,3 +31,5 @@ qwen-weight-probe/results/07_atlas/**
 !qwen-weight-probe/results/07_atlas/**/*.md
 qwen-weight-probe/results/07_atlas/refused_backup/
 qwen-weight-probe/results/06_wiring/lens.json
+qwen-weight-probe/results/14_opus_neurons/gen_*.json
+qwen-weight-probe/results/14_opus_neurons/run.log
