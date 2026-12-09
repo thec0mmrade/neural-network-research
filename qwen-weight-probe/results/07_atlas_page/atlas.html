@@ -1,0 +1,440 @@
+<title>Qwen3.5-0.8B Neuron Atlas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a specimen catalogue. Overview reads top to bottom; Browse is a filterable list with a neuron card beside it (a full-screen sheet on phones). */
+:root {
+  --bg: #eef1f4; --surface: #ffffff; --sunk: #e4e9ee; --ink: #15202b; --muted: #586878; --line: #d3dbe3;
+  --accent: #2c48c9; --accent-ink: #ffffff; --heat: #f08a1c; --good: #1d7f55; --warn: #b8730c; --bad: #b8352b;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1318; --surface: #151c24; --sunk: #1b242e; --ink: #e2e8ee; --muted: #8d9cab; --line: #27323d;
+  --accent: #8199ff; --accent-ink: #0e1318; --heat: #ff9a2e; --good: #45c08a; --warn: #e0a53c; --bad: #ef6b5f; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0e1318; --surface: #151c24; --sunk: #1b242e; --ink: #e2e8ee; --muted: #8d9cab; --line: #27323d;
+  --accent: #8199ff; --accent-ink: #0e1318; --heat: #ff9a2e; --good: #45c08a; --warn: #e0a53c; --bad: #ef6b5f; color-scheme: dark }
+
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 48px }
+.wrap { max-width: 1240px; margin: 0 auto }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; letter-spacing: -0.01em }
+h1 { font-size: clamp(26px, 4vw, 38px); font-weight: 700 }
+h2 { font-size: 22px; font-weight: 700 }
+h3 { font-size: 16px; font-weight: 700 }
+p { margin: 0; max-width: 68ch }
+a { color: var(--accent) }
+button, select, input { font: inherit; color: inherit }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.mono { font-family: var(--mono); font-size: 13px }
+.muted { color: var(--muted) }
+.label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600 }
+.num { font-variant-numeric: tabular-nums }
+
+header.top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; padding-block: 28px 16px; border-bottom: 1px solid var(--line) }
+header.top .sub { color: var(--muted); margin-top: 4px }
+nav.tabs { display: flex; gap: 4px; background: var(--sunk); border-radius: 8px; padding: 3px }
+nav.tabs a { text-decoration: none; color: var(--muted); padding: 6px 14px; border-radius: 6px; font-weight: 600 }
+nav.tabs a[aria-current="page"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08) }
+
+section.view { padding-top: 24px; display: grid; gap: 28px }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden }
+.stat { background: var(--surface); padding: 14px 16px; display: grid; gap: 2px }
+.stat b { font-family: var(--display); font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums }
+.stat small { color: var(--muted) }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 20px }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0 }
+.chart { width: 100%; height: auto; display: block }
+.chart text { fill: var(--muted); font: 11px var(--body) }
+.chart .val { fill: var(--ink); font: 600 11px var(--mono) }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted) }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px }
+.scroll { overflow-x: auto }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); white-space: nowrap }
+th { font-size: 12px; color: var(--muted); font-weight: 600 }
+.picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 10px }
+.pick { text-align: left; background: var(--sunk); border: 1px solid transparent; border-radius: 8px; padding: 10px 12px; cursor: pointer; display: grid; gap: 3px }
+.pick:hover { border-color: var(--accent) }
+.pick .mono { color: var(--accent); font-weight: 600 }
+.pick span:last-child { font-size: 13px; color: var(--muted) }
+
+/* Browse */
+.filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: end }
+.filters label { display: grid; gap: 3px }
+.filters input[type=search] { width: min(320px, 100%) }
+.filters select, .filters input { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px }
+.browse { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 20px; align-items: start }
+.list { display: grid; gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden }
+.row { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 4px 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); cursor: pointer; text-align: left; background: none; border-left: 3px solid transparent; border-top: 0; border-right: 0 }
+.row:hover { background: var(--sunk) }
+.row[aria-selected="true"] { border-left-color: var(--accent); background: var(--sunk) }
+.row .nm { font: 600 13px var(--mono) }
+.row .ex { grid-column: 1 / -1; font-size: 13px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+.row .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0 }
+.status { font-size: 13px; color: var(--muted) }
+.more { padding: 12px; text-align: center }
+.btn { background: var(--sunk); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; cursor: pointer }
+.btn:hover { border-color: var(--accent) }
+
+.chip { font-size: 11px; padding: 1px 7px; border-radius: 99px; background: var(--sunk); color: var(--muted); white-space: nowrap; border: 1px solid var(--line) }
+.chip.ed { color: var(--bad); border-color: color-mix(in oklab, var(--bad) 40%, transparent) }
+.chip.st { color: var(--accent); border-color: color-mix(in oklab, var(--accent) 40%, transparent) }
+.chip.rz { color: var(--warn); border-color: color-mix(in oklab, var(--warn) 40%, transparent) }
+.dots { display: inline-flex; gap: 2px; vertical-align: middle }
+.dots i { width: 6px; height: 10px; border-radius: 1px; background: var(--line) }
+.dots.b i.on { background: var(--good) } .dots.n i.on { background: var(--warn) } .dots.x i.on { background: var(--bad) }
+
+/* Card */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 18px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); max-height: calc(100vh - 24px); overflow: auto; min-width: 0 }
+.card .head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: start }
+.card .close { display: none }
+.scores { display: grid; grid-template-columns: auto auto 1fr; gap: 4px 10px; align-items: center; font-size: 13px }
+.pole { display: grid; gap: 8px; padding: 12px 14px; border-radius: 8px; background: var(--sunk) }
+.pole.dom { outline: 1px solid color-mix(in oklab, var(--accent) 45%, transparent) }
+.pole p { font-size: 14px }
+.snips { display: grid; gap: 6px }
+.snip { font: 12.5px/1.9 var(--mono); white-space: pre-wrap; word-break: break-word; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px }
+.snip span { border-radius: 2px }
+.snip .pk { outline: 1.5px solid var(--ink); outline-offset: 0 }
+.snip .nl { color: var(--muted) }
+details { border-top: 1px solid var(--line); padding-top: 10px }
+summary { cursor: pointer; font-weight: 600 }
+ol.passages { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 6px; font-size: 13.5px }
+.edges { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px }
+.edges ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 3px }
+.edges li { display: flex; justify-content: space-between; gap: 8px; font: 12.5px var(--mono) }
+.edges button { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font: inherit; text-decoration: underline }
+.note { font-size: 13.5px; background: color-mix(in oklab, var(--warn) 12%, var(--surface)); border: 1px solid color-mix(in oklab, var(--warn) 35%, transparent); padding: 10px 12px; border-radius: 8px }
+.empty { color: var(--muted); padding: 24px; text-align: center }
+
+@media (max-width: 860px) {
+  .browse { grid-template-columns: minmax(0, 1fr) }
+  .card { position: fixed; inset: 0; max-height: none; border-radius: 0; z-index: 20; padding: calc(env(safe-area-inset-top, 0px) + 16px) max(16px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 24px) max(16px, env(safe-area-inset-left, 0px)) }
+  .card .close { display: inline-block }
+  .card:not(.open) { display: none }
+}
+@media (prefers-reduced-motion: no-preference) { .row, .pick, .btn { transition: background .12s, border-color .12s } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="label">Level-3 neuron atlas · prompt v2 · finished 2026-12-09</div>
+      <h1>Qwen3.5-0.8B Neuron Atlas</h1>
+      <p class="sub">Every MLP neuron in layers 14–20, explained by Claude Opus and tested blind on the base model.</p>
+    </div>
+    <nav class="tabs" aria-label="Views">
+      <a href="#overview" data-view="overview">Overview</a>
+      <a href="#browse" data-view="browse">Browse neurons</a>
+    </nav>
+  </header>
+
+  <section class="view" id="v-overview">
+    <div class="stats" id="stats"></div>
+
+    <div class="grid2">
+      <div class="panel">
+        <h2>How often the explanation predicts firing</h2>
+        <p class="muted">Share of 10 passages, written from the explanation alone, that fire the neuron to at least 30% of its recorded peak. Dashed line: AC's 76% on 183 neurons of Qwen3.6-35B-A3B.</p>
+        <svg class="chart" id="chart-blind" viewBox="0 0 520 250" role="img" aria-label="Blind maximum, near miss and distant hit rates per layer"></svg>
+        <div class="legend"><span><i style="background:var(--good)"></i>should fire (blind maximum)</span><span><i style="background:var(--warn)"></i>look-alike, should not fire (near miss)</span><span><i style="background:var(--bad)"></i>unrelated, should not fire (distant)</span></div>
+      </div>
+      <div class="panel">
+        <h2>How many jobs a neuron has</h2>
+        <p class="muted">The explainer's label for each neuron's dominant pole. AC estimated about 90% one job, 7% two related jobs and 2–4% not understood on Qwen3-32B.</p>
+        <svg class="chart" id="chart-jobs" viewBox="0 0 520 250" role="img" aria-label="Job labels per layer"></svg>
+        <div class="legend" id="jobs-legend"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>What the layers show</h2>
+      <p>Readability climbs from L14 (55.5%) to L16 (75.9%) and then levels off at 69–76% through L20. L14 has the most neurons that only fire inside the model's own reasoning, and those are hard to recreate in a short blind passage. Across all layers, look-alike passages fire a neuron about one time in 25, so most explanations name the specific trigger rather than a broad theme.</p>
+    </div>
+
+    <div class="panel">
+      <h2>The neurons behind the Exp 8 edit</h2>
+      <p>The research stage compared the neurons the Sparks p50c edit changed, plus the strongest writers of the "keep deliberating" direction u (164 live neurons in L15 and L19), with 207 random live neurons from the same layers. Both poles of every neuron were explained and tested, and a blind rater scored each explanation 0–3 for "reconsider" and "move on".</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Dominant pole</th><th>Edit and u group</th><th>Random control</th><th>Difference</th><th>p (permutation)</th></tr></thead>
+        <tbody>
+          <tr><td>Blind maximum</td><td>43.7%</td><td>70.4%</td><td>−26.7 pts</td><td>0.0001</td></tr>
+          <tr><td>Specificity (blind − near miss)</td><td>0.385</td><td>0.650</td><td>−0.264</td><td>0.0001</td></tr>
+          <tr><td>"Reconsider" rating, 0–3</td><td>0.21</td><td>0.11</td><td>+0.10</td><td>0.056</td></tr>
+          <tr><td>"Move on" rating, 0–3</td><td>0.16</td><td>0.12</td><td>+0.04</td><td>0.42</td></tr>
+        </tbody>
+      </table></div>
+      <p class="muted">The edit landed mostly on neurons tied to the model's own math reasoning. Read one by one, they don't reveal the axis the edit works through.</p>
+      <div class="filters">
+        <button class="btn" data-preset="edited">Browse the p50c-edited neurons</button>
+        <button class="btn" data-preset="study">Browse the edit and u group</button>
+        <button class="btn" data-preset="control">Browse the random control</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Neurons worth opening</h2>
+      <div class="picks" id="picks"></div>
+    </div>
+
+    <p class="muted" style="font-size:13px">Limits: one model; test passages run as plain text up to 128 tokens, so neurons that only fire inside step-by-step reasoning are tested out of their setting; the explainer and the test writer are the same model family; only the dominant pole is tested except in the research group. The wiring links are static, read from the weights (level 2), not traced on real inputs. Source: <span class="mono">qwen-weight-probe/results/07_atlas.md</span> and FINDINGS results 13–14 in github.com/thec0mmrade/neural-network-research.</p>
+  </section>
+
+  <section class="view" id="v-browse" hidden>
+    <div class="filters" role="search">
+      <label><span class="label">Layer</span>
+        <select id="f-layer"><option value="all">All layers</option></select></label>
+      <label><span class="label">Search explanations</span>
+        <input type="search" id="f-q" placeholder="e.g. Wait, chimney, katakana, L16.mlp.998"></label>
+      <label><span class="label">Job</span>
+        <select id="f-job"><option value="">Any</option><option>one job</option><option>two related jobs</option><option>two unrelated jobs</option><option>unclear</option></select></label>
+      <label><span class="label">Blind score</span>
+        <select id="f-score"><option value="">Any</option><option value="10">10/10</option><option value="8">8–10</option><option value="4">4–7</option><option value="1">1–3</option><option value="0">0/10</option></select></label>
+      <label><span class="label">Group</span>
+        <select id="f-group"><option value="">All live neurons</option><option value="edited">p50c-edited</option><option value="study">Edit and u group</option><option value="control">Random control</option><option value="reasoning">Reasoning-only pole</option><option value="haiku">Haiku-tested</option><option value="failed">Failed</option></select></label>
+      <label><span class="label">Sort</span>
+        <select id="f-sort"><option value="idx">Layer and index</option><option value="b-">Blind score, high first</option><option value="b+">Blind score, low first</option><option value="n-">Near misses, most first</option></select></label>
+    </div>
+    <div class="status" id="status" aria-live="polite"></div>
+    <div class="browse">
+      <div class="list" id="list"></div>
+      <article class="card" id="card" aria-live="polite"><div class="empty">Pick a neuron to see its explanations, top-firing snippets, test passages and wiring.</div></article>
+    </div>
+  </section>
+</div>
+
+<script>
+const LAYERS = [14, 15, 16, 17, 18, 19, 20];
+const AC = { blind: 0.76, near: 0.11, distant: 0.01 };
+const JOBS = [["one job", "var(--accent)"], ["two related jobs", "color-mix(in oklab, var(--accent) 50%, var(--surface))"], ["two unrelated jobs", "var(--warn)"], ["unclear", "var(--bad)"], ["unknown", "var(--muted)"]];
+const PICKS = [
+  ["L16.mlp.998", "Fires on the \"?\" as the model doubts a result, just before \"Wait\". Opus zeroed it in the replication's 10-pass edit."],
+  ["L20.mlp.812", "First-person \"I\" opening a past-tense anecdote, in English or Russian."],
+  ["L19.mlp.3140", "Chimneys and building-fabric words; 10/10 with no near-miss hits."],
+  ["L19.mlp.2192", "The German \"Ge-\" stem in Gedicht and Gedanke."],
+  ["L15.mlp.2", "\"Toward\" misused for \"to\" in spun English. A p50c-edited neuron: all 10 blind passages fire it, but so do 7 look-alikes."],
+  ["L19.mlp.2979", "\"Coordinate\" right before \"system\"."],
+];
+const NOTES = {
+  "L16.mlp.998": "Opus (Khajavi replication, Exp 8) zeroed this neuron. Its negative pole dominates, and its output pushes the wait-family tokens down, so its net effect is to push \"Wait\" up at moments of doubt (+0.85 logits before a Wait). Zeroing it removes that push. Its strongest outgoing wiring link is L22.mlp.573, the neuron Opus amplified, which holds \"Wait\" back just before it would be written (−1.29 logits). L22 is outside the atlas layers. See FINDINGS result 14.",
+};
+const fmtPct = (x, d = 1) => (100 * x).toFixed(d) + "%";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const $ = id => document.getElementById(id);
+
+async function loadGz(path) {
+  const res = await fetch(path);
+  if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
+  const bin = atob((await res.text()).trim());
+  const buf = Uint8Array.from(bin, c => c.charCodeAt(0));
+  if (buf[0] === 0x1f && buf[1] === 0x8b) {
+    const stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"));
+    return JSON.parse(await new Response(stream).text());
+  }
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+const cache = {}, detailCache = {};
+let META = null;
+function layerIndex(l) { return cache[l] ??= loadGz(`data/L${l}.txt`); }
+function detail(l, i) { const k = `${l}_${Math.floor(i / META.chunk)}`; return detailCache[k] ??= loadGz(`data/L${k}.txt`); }
+
+/* ---------- overview ---------- */
+function drawStats() {
+  let live = 0, b = 0, n = 0, x = 0, dead = 0;
+  for (const l of LAYERS) { const m = META.layers[l]; live += m.live; dead += m.dead; b += m.blind * m.live; n += m.near * m.live; x += m.distant * m.live; }
+  $("stats").innerHTML = [
+    [live.toLocaleString("en-US"), "live neurons explained", `${dead.toLocaleString("en-US")} rarely fire and were skipped`],
+    [fmtPct(b / live), "blind passages that fire", "AC: 76%"],
+    [fmtPct(n / live), "look-alikes that fire", "AC: 11%"],
+    [fmtPct(x / live), "unrelated passages that fire", "AC: about 1%"],
+  ].map(([v, l, s]) => `<div class="stat"><b>${v}</b><span>${l}</span><small>${s}</small></div>`).join("");
+}
+function drawBlindChart() {
+  const W = 520, H = 250, L = 40, R = 10, T = 14, B = 32, ch = H - T - B, cw = (W - L - R) / LAYERS.length;
+  const y = v => T + ch * (1 - v);
+  let s = "";
+  for (const t of [0, 0.25, 0.5, 0.75, 1]) s += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${t * 100}%</text>`;
+  s += `<line x1="${L}" x2="${W - R}" y1="${y(AC.blind)}" y2="${y(AC.blind)}" stroke="var(--muted)" stroke-dasharray="4 4"/><text x="${W - R}" y="${y(AC.blind) - 4}" text-anchor="end">AC 76%</text>`;
+  LAYERS.forEach((l, k) => {
+    const m = META.layers[l], x0 = L + k * cw + cw * 0.12, bw = cw * 0.46, sw = cw * 0.15;
+    s += `<rect x="${x0}" y="${y(m.blind)}" width="${bw}" height="${ch * m.blind}" fill="var(--good)" rx="2"><title>L${l}: ${fmtPct(m.blind)} blind maximum</title></rect>`;
+    s += `<text class="val" x="${x0 + bw / 2}" y="${y(m.blind) - 4}" text-anchor="middle">${(100 * m.blind).toFixed(0)}</text>`;
+    s += `<rect x="${x0 + bw + 2}" y="${y(m.near)}" width="${sw}" height="${ch * m.near}" fill="var(--warn)" rx="1"><title>L${l}: ${fmtPct(m.near)} near miss</title></rect>`;
+    s += `<rect x="${x0 + bw + sw + 4}" y="${y(m.distant) - 1}" width="${sw}" height="${Math.max(1, ch * m.distant)}" fill="var(--bad)" rx="1"><title>L${l}: ${fmtPct(m.distant, 2)} distant</title></rect>`;
+    s += `<text x="${L + k * cw + cw / 2}" y="${H - 12}" text-anchor="middle">L${l}</text>`;
+  });
+  $("chart-blind").innerHTML = s;
+}
+function drawJobsChart() {
+  const W = 520, H = 250, L = 40, R = 10, T = 14, B = 32, ch = H - T - B, cw = (W - L - R) / LAYERS.length;
+  // Scale 80–100%: almost every neuron has one job, so the full 0–100% axis would hide the other labels.
+  const lo = 0.8, y = v => T + ch * (1 - (v - lo) / (1 - lo));
+  let s = "";
+  for (const t of [0.8, 0.85, 0.9, 0.95, 1]) s += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${Math.round(t * 100)}%</text>`;
+  LAYERS.forEach((l, k) => {
+    const m = META.layers[l], tot = Object.values(m.jobs).reduce((a, b) => a + b, 0), x0 = L + k * cw + cw * 0.2, bw = cw * 0.6;
+    let acc = 0;
+    for (const [job, color] of JOBS) {
+      const f = (m.jobs[job] || 0) / tot; if (!f) continue;
+      const top = acc + f, a = Math.max(acc, lo), b2 = Math.max(top, lo);
+      if (b2 > a) s += `<rect x="${x0}" y="${y(b2)}" width="${bw}" height="${y(a) - y(b2)}" fill="${color}"><title>L${l} ${job}: ${m.jobs[job]} (${fmtPct(f)})</title></rect>`;
+      acc = top;
+    }
+    s += `<text class="val" x="${x0 + bw / 2}" y="${y(lo) - 4 - 0}" text-anchor="middle" style="fill:var(--accent-ink)">${(100 * (m.jobs["one job"] || 0) / tot).toFixed(0)}</text>`;
+    s += `<text x="${L + k * cw + cw / 2}" y="${H - 12}" text-anchor="middle">L${l}</text>`;
+  });
+  $("chart-jobs").innerHTML = s;
+  $("jobs-legend").innerHTML = JOBS.map(([j, c]) => `<span><i style="background:${c}"></i>${j}</span>`).join("") + `<span>axis starts at 80%; bar label = % one job</span>`;
+}
+function drawPicks() {
+  $("picks").innerHTML = PICKS.map(([n, t]) => `<button class="pick" data-open="${n}"><span class="mono">${n}</span><span>${esc(t)}</span></button>`).join("");
+}
+
+/* ---------- browse ---------- */
+const parseName = n => { const m = /^L(\d+)\.mlp\.(\d+)$/.exec(n); return m && LAYERS.includes(+m[1]) ? [+m[1], +m[2]] : null; };
+const name = (l, i) => `L${l}.mlp.${i}`;
+const domPole = r => r.d === 1 ? r.pos : r.neg;
+const dots = (k, v) => `<span class="dots ${k}" aria-hidden="true">${Array.from({ length: 10 }, (_, j) => `<i class="${j < (v || 0) ? "on" : ""}"></i>`).join("")}</span>`;
+let rows = [], shown = 200, selected = null;
+
+async function applyFilters() {
+  const lf = $("f-layer").value, q = $("f-q").value.trim().toLowerCase(), job = $("f-job").value, sc = $("f-score").value, grp = $("f-group").value, sort = $("f-sort").value;
+  const layers = lf === "all" ? LAYERS : [+lf];
+  $("status").textContent = layers.length > 1 ? "Loading all seven layers…" : `Loading L${lf}…`;
+  const sets = await Promise.all(layers.map(async l => (await layerIndex(l)).map(r => (r.l = l, r))));
+  const direct = parseName(q.replace(/\s/g, "").replace(/^l/, "L"));
+  let out = [];
+  for (const set of sets) for (const r of set) {
+    if (r.st === "dead") continue;
+    if (direct) { if (r.l === direct[0] && r.i === direct[1]) out.push(r); continue; }
+    if (job && r.j !== job) continue;
+    if (sc !== "") { const b = r.b ?? 0, lo = +sc; if (lo === 10 ? b !== 10 : lo === 8 ? b < 8 : lo === 4 ? (b < 4 || b > 7) : lo === 1 ? (b < 1 || b > 3) : b !== 0) continue; }
+    if (grp === "edited" && !r.ed) continue;
+    if ((grp === "study" || grp === "control") && r.g !== grp) continue;
+    if (grp === "reasoning" && domPole(r)?.c !== "reasoning") continue;
+    if (grp === "haiku" && !r.tm) continue;
+    if (grp === "failed" && r.st !== "failed") continue;
+    if (q && !direct) { const t = ((r.pos?.e || "") + " " + (r.neg?.e || "")).toLowerCase(); if (!t.includes(q)) continue; }
+    out.push(r);
+  }
+  const key = { "b-": r => -(r.b ?? -1), "b+": r => (r.b ?? -1), "n-": r => -(r.n ?? 0) }[sort];
+  out.sort((a, b) => (key ? key(a) - key(b) : 0) || a.l - b.l || a.i - b.i);
+  rows = out; shown = 200; renderList();
+}
+function renderList() {
+  $("status").textContent = `${rows.length.toLocaleString("en-US")} neurons` + (rows.length > shown ? `, showing the first ${shown}` : "");
+  if (!rows.length) { $("list").innerHTML = `<div class="empty">No neurons match these filters. Clear the search or pick another group.</div>`; return; }
+  $("list").innerHTML = rows.slice(0, shown).map(r => {
+    const p = domPole(r), nm = name(r.l, r.i);
+    return `<button class="row" data-open="${nm}" aria-selected="${selected === nm}">
+      <span class="nm">${nm}</span>
+      <span class="meta">${r.st === "failed" ? '<span class="chip">test failed</span>' : `${dots("b", r.b)}<span class="num mono">${r.b}/10</span>`}
+        ${r.ed ? '<span class="chip ed">p50c-edited</span>' : ""}${r.g === "study" ? '<span class="chip st">edit &amp; u group</span>' : ""}${p?.c === "reasoning" ? '<span class="chip rz">reasoning-only</span>' : ""}${r.j && r.j !== "one job" ? `<span class="chip">${esc(r.j)}</span>` : ""}</span>
+      <span class="ex">${esc(p?.e || "No explanation (the explain step failed).")}</span></button>`;
+  }).join("") + (rows.length > shown ? `<div class="more"><button class="btn" id="more">Show 200 more</button></div>` : "");
+}
+
+function snippetHtml(s) {
+  return `<div class="snip">${s.t.map((t, k) => {
+    const a = s.a[k], vis = t.replace(/\n/g, "⏎\n");
+    const bg = a == null ? "" : `background:color-mix(in oklab, var(--heat) ${Math.max(0, a) * 9}%, transparent)`;
+    return `<span class="${k === s.p ? "pk" : ""} ${t.includes("\n") ? "nl" : ""}" style="${bg}" title="${a == null ? "not recorded" : a / 10 + " of peak"}">${esc(vis)}</span>`;
+  }).join("")}</div>`;
+}
+function poleHtml(r, key, d) {
+  const p = r[key]; if (!p) return "";
+  const isDom = (key === "pos") === (r.d === 1), ext = key === "pos" ? r.px : r.nx;
+  const sn = d?.[key] || [];
+  return `<div class="pole ${isDom ? "dom" : ""}">
+    <div class="head"><h3>${key === "pos" ? "Positive" : "Negative"} pole ${isDom ? "· dominant" : ""}</h3>
+      <span class="muted mono">peak ${key === "pos" ? "+" : "−"}${ext ?? "?"} · ${esc(p.j || "")}${p.c === "reasoning" ? " · reasoning-only" : ""}</span></div>
+    <p>${esc(p.e)}</p>
+    ${sn.length ? `<div class="label">Top-firing snippets (outlined token = peak; shading = activation)</div><div class="snips">${sn.map(snippetHtml).join("")}</div>` : ""}
+  </div>`;
+}
+function edgeList(title, es) {
+  return `<div><div class="label">${title}</div><ul>${es.map(([n, s, sg]) => {
+    const link = parseName(n);
+    return `<li>${link ? `<button data-open="${n}">${n}</button>` : `<span>${esc(n)}</span>`}<span class="muted">${sg > 0 ? "+" : "−"}${s}</span></li>`;
+  }).join("") || "<li class='muted'>none</li>"}</ul></div>`;
+}
+async function openNeuron(nm, push = true) {
+  const p = parseName(nm); if (!p) return;
+  const [l, i] = p; selected = nm;
+  if (push && location.hash !== "#" + nm.replace(/\./g, "-")) history.replaceState(null, "", "#" + nm.replace(/\./g, "-"));
+  showView("browse", false);
+  const card = $("card");
+  card.classList.add("open");
+  card.innerHTML = `<div class="empty">Loading ${nm}…</div>`;
+  document.querySelectorAll(".row").forEach(e => e.setAttribute("aria-selected", e.dataset.open === nm));
+  const r = (await layerIndex(l))[i];
+  if (r.st === "dead") { card.innerHTML = `<div class="head"><h2 class="mono">${nm}</h2><button class="btn close" data-close>Close</button></div><p class="muted">This neuron rarely fires on the 50M-token corpus, so it was not explained.</p>`; return; }
+  card.innerHTML = renderCard(nm, r, null);
+  const d = (await detail(l, i))[i];
+  if (selected === nm) card.innerHTML = renderCard(nm, r, d);
+}
+function renderCard(nm, r, d) {
+  const t = d?.tests;
+  const rp = (r.rp || []).map(p => `<tr><td>${p.pole > 0 ? "positive" : "negative"}${p.dominant ? " (dominant)" : ""}</td><td class="num">${p.blind_maximum ?? "–"}/10</td><td class="num">${p.reconsider ?? "–"}</td><td class="num">${p.move_on ?? "–"}</td></tr>`).join("");
+  return `<div class="head"><div><div class="label">Layer ${r.l} · MLP neuron ${r.i}</div><h2 class="mono">${nm}</h2></div><button class="btn close" data-close>Close</button></div>
+    <div class="filters">${r.ed ? '<span class="chip ed">changed by the p50c edit</span>' : ""}${r.g === "study" ? '<span class="chip st">edit and u research group</span>' : ""}${r.g === "control" ? '<span class="chip">random control group</span>' : ""}${r.tm ? `<span class="chip">tests written by ${esc(r.tm)}</span>` : ""}${r.st === "failed" ? '<span class="chip ed">test failed, counted as 0</span>' : ""}</div>
+    ${NOTES[nm] ? `<div class="note">${esc(NOTES[nm])}</div>` : ""}
+    <div class="scores">
+      <span>Should fire</span>${dots("b", r.b)}<span class="num">${r.b ?? 0}/10 blind passages fired it</span>
+      <span>Look-alikes</span>${dots("n", r.n)}<span class="num">${r.n ?? 0}/10 fired it</span>
+      <span>Unrelated</span>${dots("x", r.x)}<span class="num">${r.x ?? 0}/10 fired it</span>
+    </div>
+    ${r.d === 1 ? poleHtml(r, "pos", d) + poleHtml(r, "neg", d) : poleHtml(r, "neg", d) + poleHtml(r, "pos", d)}
+    ${rp ? `<div class="scroll"><div class="label">Research ratings (0–3, blind rater)</div><table><thead><tr><th>Pole</th><th>Blind</th><th>Reconsider</th><th>Move on</th></tr></thead><tbody>${rp}</tbody></table></div>` : ""}
+    ${!d ? `<div class="muted">Loading snippets and test passages…</div>` : t ? `<div>
+      <div class="label">Test passages, written from the dominant pole's explanation alone</div>
+      <p class="muted" style="font-size:13px">The run kept only the count of passages that fired, not which ones.</p>
+      ${[["blind_maximum", "Should fire", r.b], ["near_miss", "Look-alikes that should not fire", r.n], ["distant", "Unrelated, should not fire", r.x]].map(([k, lab, v]) =>
+        `<details><summary>${lab} · ${v ?? 0}/10 fired</summary><ol class="passages">${(t[k] || []).map(p => `<li>${esc(p)}</li>`).join("")}</ol></details>`).join("")}
+    </div>` : `<div class="muted">No test passages were recorded for this neuron.</div>`}
+    <div><div class="label">Static wiring from the weights (level 2, strongest links)</div>
+      <div class="edges">${edgeList("Writes most into", r.wo)}${edgeList("Reads most from", r.wi)}</div></div>`;
+}
+
+/* ---------- routing ---------- */
+function showView(v, setHash = true) {
+  $("v-overview").hidden = v !== "overview"; $("v-browse").hidden = v !== "browse";
+  document.querySelectorAll("nav.tabs a").forEach(a => a.dataset.view === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  if (setHash && location.hash !== "#" + v) history.replaceState(null, "", "#" + v);
+  if (v === "browse" && !rows.length) applyFilters();
+}
+function route() {
+  const h = location.hash.slice(1);
+  const m = /^L(\d+)-mlp-(\d+)$/.exec(h);
+  if (m) return openNeuron(`L${m[1]}.mlp.${m[2]}`, false);
+  showView(h === "browse" ? "browse" : "overview", false);
+}
+
+document.addEventListener("click", e => {
+  const o = e.target.closest("[data-open]"); if (o) { e.preventDefault(); openNeuron(o.dataset.open); return; }
+  if (e.target.closest("[data-close]")) { $("card").innerHTML = `<div class="empty">Pick a neuron to see its explanations, top-firing snippets, test passages and wiring.</div>`; $("card").classList.remove("open"); selected = null; document.querySelectorAll(".row").forEach(e => e.setAttribute("aria-selected", "false")); history.replaceState(null, "", "#browse"); return; }
+  if (e.target.id === "more") { shown += 200; renderList(); return; }
+  const pr = e.target.closest("[data-preset]");
+  if (pr) { $("f-layer").value = "all"; $("f-group").value = pr.dataset.preset; $("f-q").value = ""; $("f-job").value = ""; $("f-score").value = ""; $("f-sort").value = "b+"; showView("browse"); applyFilters(); }
+  const tab = e.target.closest("nav.tabs a"); if (tab) { e.preventDefault(); showView(tab.dataset.view); }
+});
+let qTimer;
+$("f-q").addEventListener("input", () => { clearTimeout(qTimer); qTimer = setTimeout(applyFilters, 250); });
+for (const id of ["f-layer", "f-job", "f-score", "f-group", "f-sort"]) $(id).addEventListener("change", applyFilters);
+window.addEventListener("hashchange", route);
+
+(async () => {
+  for (const l of LAYERS) $("f-layer").insertAdjacentHTML("beforeend", `<option value="${l}">L${l}</option>`);
+  $("f-layer").value = "16";
+  try {
+    META = await loadGz("data/meta.txt");
+    drawStats(); drawBlindChart(); drawJobsChart(); drawPicks(); route();
+  } catch (err) {
+    $("stats").innerHTML = `<div class="stat"><b>Data didn't load</b><small>${esc(err.message)}. Reload the page; if it persists, the data files are missing from this publish.</small></div>`;
+  }
+})();
+</script>

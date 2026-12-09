@@ -21,6 +21,7 @@ qwen-weight-probe/external/
 qwen-weight-probe/results/edits/
 qwen-weight-probe/results/04/
 qwen-weight-probe/results/06_wiring/page/data/
+qwen-weight-probe/results/07_atlas_page/data/
 qwen-weight-probe/results/08_circuits/**/gen_*.json
 
 # Level-3 atlas: about 1.3 GB, written live by the running job, and it contains corpus web text.
