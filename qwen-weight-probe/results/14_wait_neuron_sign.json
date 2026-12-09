@@ -1,0 +1,179 @@
+{
+ "n_docs": 200,
+ "max_len": 2048,
+ "tokens": 409367,
+ "wait_ids": [
+  3655,
+  11158,
+  13428,
+  13784,
+  52565,
+  68620
+ ],
+ "neurons": {
+  "L22.mlp.573": {
+   "wait_logit_per_unit_act": 0.3167266249656677,
+   "pos_extreme": 0.578125,
+   "neg_extreme": -10.875,
+   "dominant": "negative",
+   "mean_act": -0.1433636099100113,
+   "share_pos_over_30pct": 0.039211758642000945,
+   "share_neg_over_30pct": 0.010938839720837293,
+   "n_pre_wait": 1598,
+   "pre_wait_mean_act": -4.074014663696289,
+   "pre_wait_share_negative": 1.0,
+   "pre_wait_mean_push": -1.2903488874435425,
+   "elsewhere_mean_push": -0.045407071709632874,
+   "top_pos": [
+    [
+     0.578125,
+     " yards\". It seems like a unit conversion[[ issue]] or a typo"
+    ],
+    [
+     0.55078125,
+     " **Hold on.** There is a subtle[[ ambiguity]] here.\n"
+    ],
+    [
+     0.5078125,
+     " for every 10\" suggests a[[ condition]]).\n               "
+    ],
+    [
+     0.439453125,
+     "?\"\n                    *   There is a[[ contradiction]] here unless the"
+    ],
+    [
+     0.41796875,
+     " make sense directly from the definition unless specific[[ conditions]] apply.\n"
+    ],
+    [
+     0.390625,
+     "   The average age of females ($\\[[bar]]{a}_"
+    ],
+    [
+     0.3828125,
+     " + 9$.\n        *  [[ $]]= (-1"
+    ],
+    [
+     0.3671875,
+     " Calculation: Number of books = $\\frac[[{\\]]text{Total"
+    ]
+   ],
+   "top_neg": [
+    [
+     -10.875,
+     " has 6 letters.\n    *[[  ]] Wait, hold"
+    ],
+    [
+     -9.9375,
+     "7.2$.)\n            *[[  ]] Wait, the"
+    ],
+    [
+     -9.875,
+     "$. Color: White.\n        *[[  ]] Wait, let"
+    ],
+    [
+     -9.5625,
+     " = e+fi$.\n    *[[  ]] Is it possible"
+    ],
+    [
+     -9.4375,
+     " and 2 Os.\n    *[[  ]] Wait, is"
+    ],
+    [
+     -8.9375,
+     " 168.\n            *[[  ]] Wait, I"
+    ],
+    [
+     -8.75,
+     " = 11$.\n            *[[  ]] Wait, the"
+    ],
+    [
+     -8.625,
+     " 100.\n    *[[  ]] Wait, is"
+    ]
+   ]
+  },
+  "L16.mlp.998": {
+   "wait_logit_per_unit_act": -0.30151721835136414,
+   "pos_extreme": 0.55078125,
+   "neg_extreme": -11.75,
+   "dominant": "negative",
+   "mean_act": -0.3330303132534027,
+   "share_pos_over_30pct": 0.013635686315702047,
+   "share_neg_over_30pct": 0.011732748365158892,
+   "n_pre_wait": 1598,
+   "pre_wait_mean_act": -2.8035266399383545,
+   "pre_wait_share_negative": 0.9993742177722152,
+   "pre_wait_mean_push": 0.8453115820884705,
+   "elsewhere_mean_push": 0.10041437298059464,
+   "top_pos": [
+    [
+     0.55078125,
+     " *   Therefore, $B = [[2]] \\times "
+    ],
+    [
+     0.48828125,
+     "} = \\frac{1}{3[[}]] \\times "
+    ],
+    [
+     0.482421875,
+     " -10$. Product: $1[[0]]0$. Not"
+    ],
+    [
+     0.46875,
+     " 2.\n    $a_n[[ =]] 2^{"
+    ],
+    [
+     0.4453125,
+     " $C = \\frac{1}{[[2]]} \\times"
+    ],
+    [
+     0.443359375,
+     " after $n$ weeks = $3[[ +]] 2 \\"
+    ],
+    [
+     0.4375,
+     " + bx + ab = x^2[[ +]] (a+b"
+    ],
+    [
+     0.4296875,
+     "dots d_0$ has value $\\[[sum]] d_i b"
+    ]
+   ],
+   "top_neg": [
+    [
+     -11.75,
+     " + 6 = 78$[[?]] Wait.\n"
+    ],
+    [
+     -11.4375,
+     " 5 = 24$ words[[?]] Wait.\n"
+    ],
+    [
+     -11.0,
+     " / 6 = 20$[[?]] Wait, let"
+    ],
+    [
+     -11.0,
+     " e_k)$ summing up to something[[...]] No, wait"
+    ],
+    [
+     -10.5,
+     "b^2} = 1$[[)?]] No, wait"
+    ],
+    [
+     -10.3125,
+     " $b$ divides 100[[?]] No, wait"
+    ],
+    [
+     -10.3125,
+     " 7 = 350$[[?]] No.\n"
+    ],
+    [
+     -10.0,
+     ") = 6(57)$[[?]] No, that"
+    ]
+   ]
+  }
+ }
+}
