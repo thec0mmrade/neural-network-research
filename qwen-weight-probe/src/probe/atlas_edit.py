@@ -194,6 +194,26 @@ def _fisher(a, n1, b, n2):
     return min(1.0, sum(pr(x) for x in range(max(0, k - n2), min(k, n1) + 1) if pr(x) <= p0 * (1 + 1e-9)))
 
 
+def _perm_wait(a, b, n_perm=10000, seed=7):
+    """Two-sided permutation test on the pooled "Wait" rate (waits per thinking token), answers as the unit.
+
+    Pooled rate = sum(waits) / sum(thinking tokens) in each condition, matching wait_per_1k. Answer labels are
+    shuffled between the two conditions n_perm times (fixed seed); p = (1 + #|diff| >= observed) / (1 + n_perm).
+    Fixed on 2026-12-12 before any level-5 result was read (plan.md)."""
+    w = np.array([r["n_wait_think"] for r in a + b], dtype=float)
+    t = np.array([r["n_think"] for r in a + b], dtype=float)
+    n1 = len(a)
+    rate = lambda m: w[m].sum() / max(1.0, t[m].sum())
+    mask = np.zeros(len(w), bool); mask[:n1] = True
+    obs = abs(rate(mask) - rate(~mask))
+    rng = np.random.default_rng(seed)
+    hits = 0
+    for _ in range(n_perm):
+        m = np.zeros(len(w), bool); m[rng.permutation(len(w))[:n1]] = True
+        hits += abs(rate(m) - rate(~m)) >= obs - 1e-12
+    return (1 + hits) / (1 + n_perm)
+
+
 def _summary(rows):
     return {"n": len(rows), "looping": sum(r["looping"] for r in rows), "closed": sum(r["closed_think"] for r in rows),
             "correct": sum(r["correct"] for r in rows),
@@ -215,6 +235,7 @@ def cmd_report():
             if c != ref and ref in rep:
                 rep[c][f"p_vs_{ref}"] = {m: _fisher(rep[c][m], rep[c]["n"], rep[ref][m], rep[ref]["n"])
                                          for m in ("looping", "closed", "correct")}
+                rep[c][f"p_vs_{ref}"]["wait_per_1k"] = _perm_wait(conds[c], conds[ref])
     (OUT / "report.json").write_text(json.dumps(rep, indent=1))
     for c, s in rep.items():
         print(c, {k: v for k, v in s.items() if not k.startswith("p_")},

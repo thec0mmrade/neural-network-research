@@ -45,3 +45,7 @@ Per-token loss on held-out web text and a small MATH sample, edited against base
 ## Change after selection (2026-12-12, before any generation)
 
 Rating covered all 22,631 explained neurons (`select` was fixed to check against those, not all 22,634 live ones; the 3 failed L19 neurons have no explanation). Selection found 642 reconsider and 363 move-on candidates, so every arm has 64 neurons. None of the top 64 reconsider neurons is one of Sparks' edited neurons, so `atlas_reconsider_nosparks` is the same 64 neurons as `atlas_reconsider`. `all` skips an arm identical to an earlier one: 24 runs instead of 30. Prediction 4 holds trivially (the atlas arm already excludes Sparks' neurons). L16.mlp.998 was rated reconsider 3 but ranks below the top 64 on its 0/10 blind score.
+
+## Wait-rate test (2026-12-12, before any level-5 result was read)
+
+`report` adds `wait_per_1k` to each `p_vs_base` and `p_vs_random_<op>`: a two-sided permutation test on the pooled "Wait" rate (waits ÷ thinking tokens), answers as the unit, 10,000 shuffles with seed 7, p = (1 + hits)/(1 + 10,000). Predictions 2 and 4 use this p. Checked on the Opus-neuron runs: both edits against base p = 0.0001 (the floor), random control p = 0.81.
