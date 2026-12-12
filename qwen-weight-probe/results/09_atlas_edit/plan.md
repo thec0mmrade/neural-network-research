@@ -41,3 +41,7 @@ An explanation says when a neuron fires, not what its firing does. Neuron 573 sh
 ## Side effects (planned, not yet coded)
 
 Per-token loss on held-out web text and a small MATH sample, edited against base. The atlas lists the other jobs each chosen neuron carries; check whether those behaviours change.
+
+## Change after selection (2026-12-12, before any generation)
+
+Rating covered all 22,631 explained neurons (`select` was fixed to check against those, not all 22,634 live ones; the 3 failed L19 neurons have no explanation). Selection found 642 reconsider and 363 move-on candidates, so every arm has 64 neurons. None of the top 64 reconsider neurons is one of Sparks' edited neurons, so `atlas_reconsider_nosparks` is the same 64 neurons as `atlas_reconsider`. `all` skips an arm identical to an earlier one: 24 runs instead of 30. Prediction 4 holds trivially (the atlas arm already excludes Sparks' neurons). L16.mlp.998 was rated reconsider 3 but ranks below the top 64 on its 0/10 blind score.

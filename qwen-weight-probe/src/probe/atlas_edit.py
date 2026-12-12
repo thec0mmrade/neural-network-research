@@ -173,9 +173,12 @@ def cmd_gen(arm, op, seed):
 def cmd_all():
     import subprocess
     arms = json.loads((OUT / "arms.json").read_text())["arms"]
+    seen = []
     for arm, ns in arms.items():
-        if not ns:
+        if not ns or ns in seen:   # an arm identical to an earlier one would only repeat its runs (plan.md, 2026-12-12)
+            print(f"skipping {arm}: empty or identical to an earlier arm", flush=True)
             continue
+        seen.append(ns)
         for op in OPS:
             for s in SEEDS:
                 if not (OUT / f"gen_{arm}_{op}_s{s}.json").exists():
