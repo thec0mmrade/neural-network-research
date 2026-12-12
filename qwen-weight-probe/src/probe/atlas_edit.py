@@ -98,13 +98,15 @@ def cmd_select():
     rows = {json.loads(l)["nid"]: json.loads(l) for l in open(RESULTS / "07_atlas" / "atlas_neurons.jsonl")}
     rat = _ratings()
     live = [r for r in rows.values() if r["status"] != "dead"]
-    if len(rat) < len(live):
-        raise SystemExit(f"only {len(rat)} of {len(live)} neurons rated; finish `rate` first")
+    explained = [r for r in live if _dom(r).get("explanation")]   # what `rate` covers (plan: 22,631)
+    missing = [r["nid"] for r in explained if r["nid"] not in rat]
+    if missing:
+        raise SystemExit(f"{len(missing)} of {len(explained)} explained neurons unrated; finish `rate` first")
     sparks = {(int(l), c) for l, v in json.loads((RESULTS / "02_edit.json").read_text())["p50c"].items() if l.isdigit()
               for c in v["columns"]}
 
     def rank(theme, other):
-        pool = [r for r in live if rat[r["nid"]][theme] >= 2 and rat[r["nid"]][other] <= 1
+        pool = [r for r in explained if rat[r["nid"]][theme] >= 2 and rat[r["nid"]][other] <= 1
                 and (r.get("scores") or {}).get("job") != "unclear"]
         # higher rating first, then the better-tested explanation, then the stronger pole
         return sorted(pool, key=lambda r: (-rat[r["nid"]][theme], -((r.get("scores") or {}).get("blind_maximum") or 0),
