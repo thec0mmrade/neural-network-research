@@ -6,12 +6,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This folder is mainly a **reading collection**, with one experiment subproject. It is a git repository, public at github.com/thec0mmrade/neural-network-research (created 2026-11-21). The PDFs, `qwen-weight-probe/external/` and the large or live result data are kept out by `.gitignore`; run gitleaks before each push. The top level has no build, lint or tests.
 
-- `ANALYSIS.md`: a cross-document analysis of the three PDFs below, with conclusions C1–C8. Section 4 summarizes what the experiment found; Section 5 (Dec 2026) maps a fourth source, CertiK's Weight2Shell, onto the same conclusions.
+- `ANALYSIS.md`: a cross-document analysis of the three PDFs below, with conclusions C1–C8. Section 4 summarizes what the experiment found (through level 5); Section 5 (Dec 2026) maps a fourth source, CertiK's Weight2Shell, onto the same conclusions.
 - `qwen-weight-probe/`: a Python subproject that tests those conclusions on the real model. It analyzes Qwen3.5-0.8B and the Sparks Exp 8 weight edit, then runs causal checks on the GPU.
   - It has its own `CLAUDE.md`, the source of truth for how to run it. Everything runs in nix-shell.
   - Results are in `qwen-weight-probe/results/`; start with `FINDINGS.md`.
   - The level-3 neuron atlas (layers 14–20) ran from 2026-11-20 to 2026-12-09 and is complete. The report is `qwen-weight-probe/results/07_atlas.md`, written up as FINDINGS result 13.
   - Level-4 circuit write-ups are in `qwen-weight-probe/results/08_circuits/`: `looping.md` (the u axis and copy heads) and `closing.md` (the `</think>` decision).
+  - Level 5 (edits chosen from atlas explanations alone) ran on 2026-12-12. The report is `qwen-weight-probe/results/09_atlas_edit.md`, written up as FINDINGS result 15; plan and predictions in `results/09_atlas_edit/plan.md`.
 
 The PDFs are saved articles (browser "print to PDF" exports) about neural network interpretability and weight-space editing:
 

@@ -314,6 +314,18 @@ How this bears on the analysis:
 - **C1 again.** This is ordinary interpretability (record, explain, test blind) run at scale by an agent. It is the kind of work C1 says agents now do well.
 - **C6 caution applies.** A blind test is falsifiable, but explanations, tests and job labels all come from one model family. This is AC's own design, so the comparison is fair, but it isn't independent human checking.
 
+### Follow-up: edits chosen from explanations alone (`qwen-weight-probe/results/09_atlas_edit.md`, FINDINGS result 15)
+This tests the "reading" half of weight-space programming directly: can you choose an edit from what neurons are said to do? A blind rater scored all 22,631 atlas explanations for "reconsider" and "move on", fixed rules took the top 64 of each, and these were compared with 64 neurons chosen from the weights (aligned with u) and 64 random ones, zeroed or flipped ×−5. Plan, predictions and arms were committed before any run (Dec 9–12).
+
+- **Removing the clearest neurons does nothing.** Zeroing the 64 most "reconsider"-like neurons (63 of 64 about the model doubting or re-checking, mean blind score 8.1/10) left looping, accuracy and the "Wait" rate where they were. Zeroing the weights-chosen set did the same.
+- **Reversing them does something distinctive, in a direction no one predicted.** Flipping the reconsider neurons is the only edit that made the model close its thinking more often (27 vs 12 of 192) and kept the most correct answers of any flip, while also raising "Wait". Flipping the weights-chosen set stopped closing entirely.
+- **The random control broke the model**, so the edit sizes here mostly measure generic damage, and the unedited model is the fair reference.
+
+How this bears on the analysis:
+- **C2 sharpened.** Readable neurons are not ready-made edit handles. An explanation says when a neuron fires, not what its firing does downstream; result 14's n573 fires right before "Wait" and holds it back. Choosing by explanation found a coherent set, but its effect had to be measured, and it ran against the explanations' suggestion.
+- **AC's claim and SP's claim come apart.** AC's readability result (69% blind) holds here, yet SP-style programming from that reading didn't follow: the one single-neuron edit known to work (n998) scores 0/10 blind and was ranked out.
+- **C6 met.** Predictions were committed first, and two of seven failed outright, including the random-control assumption.
+
 Limits: one model; 64 training-set problems per test; a 4K cap for the looping work and 8K for closing, instead of SP's 32K; our own loop metric. Phase 4 and the strength sweep used one seed set per condition; the circuit tests used three. A dose-response sweep over steering strengths is in `qwen-weight-probe/results/05_sweep.md`.
 
 ---
