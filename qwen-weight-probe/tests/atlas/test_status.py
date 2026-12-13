@@ -111,3 +111,31 @@ def test_beat_and_calling_write_at_once(tmp_path):
     assert read_json(st.path)["call"] == {"since": clock.now, "n": 1}
     clock.advance(0.1); st.beat()
     assert read_json(st.path)["updated_at"] == clock.now
+
+
+# ---- a status file's own stage plan (level 5's atlas_edit) ----
+PLAN = [["rate", 1.0], ["gen", 3.0]]
+
+
+def test_plan_replaces_the_atlas_stages_in_the_overall_fraction():
+    s = {"rate": {"done": 1, "total": 1, "active_s": 0}, "corpus": {"done": 1, "total": 1, "active_s": 0}}
+    assert overall_fraction(s, PLAN) == pytest.approx(1 / 4)
+
+
+def test_bad_plan_falls_back_to_the_atlas_stages():
+    s = {n: {"done": 0, "total": 1, "active_s": 0} for n in STAGES}
+    s["corpus"] = {"done": 1, "total": 1, "active_s": 3600}
+    for bad in ([], [["rate"]], [["rate", "1"]], [[1, 2]], [["rate", True]], "rate", None):
+        assert overall_fraction(s, bad) == pytest.approx(1 / sum(DEFAULT_HOURS.values()))
+
+
+def test_plan_is_written_and_kept_on_reopen(tmp_path):
+    Status(tmp_path / "s.json", plan=PLAN).flush()
+    assert read_json(tmp_path / "s.json")["plan"] == PLAN
+    Status(tmp_path / "s.json").flush()
+    assert read_json(tmp_path / "s.json")["plan"] == PLAN
+
+
+def test_atlas_status_has_no_plan_key(tmp_path):
+    Status(tmp_path / "s.json").flush()
+    assert "plan" not in read_json(tmp_path / "s.json")

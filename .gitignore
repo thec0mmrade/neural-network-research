@@ -34,3 +34,4 @@ qwen-weight-probe/results/06_wiring/lens.json
 qwen-weight-probe/results/14_opus_neurons/gen_*.json
 qwen-weight-probe/results/14_opus_neurons/run.log
 qwen-weight-probe/results/09_atlas_edit/gen_*.json
+qwen-weight-probe/results/09_atlas_edit/status.json

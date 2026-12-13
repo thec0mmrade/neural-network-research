@@ -8,6 +8,9 @@ Stages, in order:
     gen      GPU: nix-shell --run 'python -m probe.atlas_edit gen <arm> <op> <seed>'   (or `all`)
     report   GPU shell (tokenizer): report.json
 
+rate, select and all write status.json here; watch it with
+    nix-shell --run 'python -m probe.atlas_watch results/09_atlas_edit/status.json'
+
 Generation reuses checks/opus_neuron_gen.py's setup (phase-4 problems, 4K cap, seeds 0/1/2) and its base runs.
 """
 import json
@@ -29,6 +32,13 @@ RATE_BATCH = 40
 OPS = {"zero": 0.0, "flip": -5.0}   # flip uses Sparks' gain for comparability
 SEEDS = [0, 1, 2]
 BASE_RUNS = RESULTS / "14_opus_neurons"   # same problems, cap and seeds; base is reused from there
+STATUS = OUT / "status.json"
+PLAN = [["rate", 0.6], ["select", 0.02], ["gen", 3.2], ["report", 0.02]]   # stages and expected hours, for atlas_watch
+
+
+def _status():
+    from probe.atlas.status import Status
+    return Status(STATUS, plan=PLAN)
 
 
 def _dom(r):
@@ -44,10 +54,11 @@ def _items():
             for n, i in enumerate(order, 1)]
 
 
-def cmd_rate(workers=3):
+def cmd_rate(workers=3, status=None):
     from probe.atlas import llm, prompts
     from probe.atlas.config import Config
     cfg = Config()
+    status = status or _status()
     items = _items()
     RATINGS.mkdir(parents=True, exist_ok=True)
     key = [{k: x[k] for k in ("id", "nid", "name")} for x in items]
@@ -58,30 +69,39 @@ def cmd_rate(workers=3):
     chunks = [items[k:k + RATE_BATCH] for k in range(0, len(items), RATE_BATCH)]
     todo = [c for c in chunks if not (RATINGS / f"batch_{c[0]['id']}.json").exists()]
     print(f"{len(items)} items, {len(chunks)} calls, {len(todo)} still to do", flush=True)
-    usage = {"input": 0, "output": 0}
+    done = [len(chunks) - len(todo)]
+    status.stage("rate", done[0], len(chunks), "calls")
 
     def work(chunk):
+        # call_with_wait waits out usage limits and outages (shown as a pause) and retries content failures;
+        # a batch that still fails is left for a rerun.
         ids = [x["id"] for x in chunk]
         for attempt in range(3):
             try:
-                res = llm.call_claude(cfg, prompts.RATE_SYSTEM, prompts.rate_prompt([(x["id"], x) for x in chunk]),
-                                      prompts.rate_schema(ids))
+                res = llm.call_with_wait(cfg, status, prompts.RATE_SYSTEM,
+                                         prompts.rate_prompt([(x["id"], x) for x in chunk]), prompts.rate_schema(ids))
                 prompts.validate_ratings(res.data, ids)
                 break
-            except llm.LimitReached:
+            except llm.RunStopped:
                 raise
-            except Exception as e:  # content failure: retry, then leave the batch for a rerun
+            except Exception as e:
                 if attempt == 2:
                     print(f"batch {ids[0]} failed: {e}", flush=True)
                     return
-                time.sleep(30)
-        usage["input"] += res.input_tokens; usage["output"] += res.output_tokens
         (RATINGS / f"batch_{ids[0]}.json").write_text(json.dumps(res.data["ratings"]))
+        rs = res.data["ratings"]
+        with status._lock:
+            done[0] += 1
+            status.stage("rate", done[0], len(chunks), "calls")
+            status.latest({"name": f"batch {ids[0]}", "explanation":
+                           f"{len(rs)} rated: {sum(r['reconsider'] >= 2 for r in rs)} reconsider >= 2, "
+                           f"{sum(r['move_on'] >= 2 for r in rs)} move on >= 2"})
 
     with ThreadPoolExecutor(int(workers)) as ex:
         list(ex.map(work, todo))
     done = sum(1 for c in chunks if (RATINGS / f"batch_{c[0]['id']}.json").exists())
-    print(f"done {done}/{len(chunks)} calls; this run used {usage}", flush=True)
+    status.stage("rate", done, len(chunks), "calls")
+    print(f"done {done}/{len(chunks)} calls; usage so far {status.usage_}", flush=True)
 
 
 def _ratings():
@@ -93,8 +113,10 @@ def _ratings():
     return out
 
 
-def cmd_select():
+def cmd_select(status=None):
     """The plan's fixed rules (plan.md, 'Selection'). Writes arms.json."""
+    status = status or _status()
+    status.stage("select", 0, 1, "stage")
     rows = {json.loads(l)["nid"]: json.loads(l) for l in open(RESULTS / "07_atlas" / "atlas_neurons.jsonl")}
     rat = _ratings()
     live = [r for r in rows.values() if r["status"] != "dead"]
@@ -135,6 +157,7 @@ def cmd_select():
     meta = {"K": K, "candidates": {"reconsider": len(rec), "move_on": len(mov)},
             "overlap_with_sparks": {a: sum((l, i) in sparks for l, i in v) for a, v in arms.items()}}
     (OUT / "arms.json").write_text(json.dumps({"meta": meta, "arms": arms}, indent=1))
+    status.stage("select", 1, 1, "stage")
     print(json.dumps(meta, indent=1))
 
 
@@ -170,20 +193,43 @@ def cmd_gen(arm, op, seed):
           f"correct {sum(r['correct'] for r in rows)} | {tps:.0f} tok/s, {time.time() - t0:.0f}s", flush=True)
 
 
-def cmd_all():
-    import subprocess
+def _runs():
+    """(arm, op, seed) of every run `all` makes: an arm identical to an earlier one would only repeat its runs
+    (plan.md, 2026-12-12)."""
     arms = json.loads((OUT / "arms.json").read_text())["arms"]
-    seen = []
+    seen, runs = [], []
     for arm, ns in arms.items():
-        if not ns or ns in seen:   # an arm identical to an earlier one would only repeat its runs (plan.md, 2026-12-12)
+        if not ns or ns in seen:
             print(f"skipping {arm}: empty or identical to an earlier arm", flush=True)
             continue
         seen.append(ns)
-        for op in OPS:
-            for s in SEEDS:
-                if not (OUT / f"gen_{arm}_{op}_s{s}.json").exists():
-                    subprocess.run([sys.executable, "-m", "probe.atlas_edit", "gen", arm, op, str(s)], check=True)
-    cmd_report()
+        runs += [(arm, op, s) for op in OPS for s in SEEDS]
+    return runs
+
+
+def cmd_all(status=None):
+    # each run and the report are fresh processes, so a code change made during `all` applies to what follows
+    import subprocess
+    from probe.atlas.llm import _heartbeat
+    status = status or _status()
+    runs = _runs()
+    path = lambda r: OUT / f"gen_{r[0]}_{r[1]}_s{r[2]}.json"
+    for r in runs:
+        status.stage("gen", sum(path(x).exists() for x in runs), len(runs), "runs")
+        if path(r).exists():
+            continue
+        status.note(f"generating {r[0]} {r[1]} seed {r[2]}")
+        with _heartbeat(status):          # a run takes ~8 min; keep status.json fresh so the viewer sees it alive
+            subprocess.run([sys.executable, "-m", "probe.atlas_edit", "gen", *map(str, r)], check=True)
+        s = _summary(json.loads(path(r).read_text())["rows"])
+        status.latest({"name": f"{r[0]} {r[1]} s{r[2]}", "explanation":
+                       f"looping {s['looping']}, closed {s['closed']}, correct {s['correct']} of {s['n']}; "
+                       f"Wait {s['wait_per_1k']:.2f}/1k"})
+    status.stage("gen", len(runs), len(runs), "runs")
+    status.note(None)
+    status.stage("report", 0, 1, "stage")
+    subprocess.run([sys.executable, "-m", "probe.atlas_edit", "report"], check=True)
+    status.stage("report", 1, 1, "stage")
 
 
 def _fisher(a, n1, b, n2):
@@ -244,4 +290,12 @@ def cmd_report():
 
 if __name__ == "__main__":
     cmd, args = sys.argv[1], sys.argv[2:]
-    {"rate": cmd_rate, "select": cmd_select, "gen": cmd_gen, "all": cmd_all, "report": cmd_report}[cmd](*args)
+    if cmd in ("rate", "select", "all"):          # the stages atlas_watch follows
+        st = _status()
+        st.started()
+        try:
+            {"rate": cmd_rate, "select": cmd_select, "all": cmd_all}[cmd](*args, status=st)
+        finally:
+            st.closed()
+    else:
+        {"gen": cmd_gen, "report": cmd_report}[cmd](*args)

@@ -279,3 +279,18 @@ def test_right_panel_counts_calls_in_flight():
     assert "3 Claude calls in flight" in show(render(s, now=10, width=160), width=160)
     s = sample(call={"since": 5.0})           # status.json from before --parallel
     assert "calling Claude since" in show(render(s, now=10, width=160), width=160)
+
+
+def test_plan_status_shows_its_own_stages():
+    s = sample(current_stage="gen", plan=[["rate", 1.0], ["gen", 3.2]], layers={},
+               stages={"rate": {"done": 566, "total": 566, "unit": "calls", "active_s": 1800.0},
+                       "gen": {"done": 6, "total": 24, "unit": "runs", "active_s": 2880.0}})
+    out = show(render(s, now=0, width=120))
+    assert "rate" in out and "gen" in out and "6/24" in out
+    assert "corpus" not in out and "research" not in out and "no per-layer progress" in out
+    assert "blind" not in out and "Latest neuron" not in out and "Latest result" in out
+
+
+def test_atlas_status_keeps_scores_and_latest_neuron():
+    out = show(render(sample(), now=0, width=120))
+    assert "blind" in out and "Latest neuron" in out

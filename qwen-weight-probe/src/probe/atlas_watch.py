@@ -22,7 +22,7 @@ from rich.table import Table
 from rich.text import Text
 
 from probe.atlas.config import Config
-from probe.atlas.status import DEFAULT_HOURS, STAGES, overall_fraction
+from probe.atlas.status import overall_fraction, plan_hours
 
 REFRESH_S = 2.0
 STALE_S = 60      # the run rewrites status.json every 15 s during Claude calls and pauses (llm.HEARTBEAT_S)
@@ -169,7 +169,7 @@ def _stage_frac(st: dict) -> float:
 
 def _eta(status: dict) -> float | None:
     """Active seconds left, extrapolated from the active time so far."""
-    frac = overall_fraction(_stages(status))
+    frac = overall_fraction(_stages(status), status.get("plan"))
     active = _num(status.get("active_s"))
     if frac <= 0 or active <= 0:
         return None
@@ -183,7 +183,7 @@ def _stages(status: dict) -> dict:
 def bottom_bar(status: dict, now: float, width: int) -> Text:
     """The always-visible line: overall bar, percent, stage, elapsed and time left."""
     status = _dict(status)
-    frac = overall_fraction(_stages(status))
+    frac = overall_fraction(_stages(status), status.get("plan"))
     elapsed = _dur(_num(status.get("active_s")))      # active time only; pauses are shown apart
     paused = _dur(_num(status.get("paused_s")))
     eta = _eta(status)
@@ -203,13 +203,13 @@ def _stage_table(status: dict) -> Table:
     tbl = Table.grid(padding=(0, 2))
     stages = _stages(status)
     current = status.get("current_stage")
-    for name in STAGES:
+    for name, hours in plan_hours(status.get("plan")).items():
         st = stages.get(name, {})
         frac = _stage_frac(st)
         mark = "▶" if name == current else " "
         row = [Text(f"{mark} {name}", style="bold cyan" if name == current else "")]
         if not st:
-            row += [Text("-", style="dim"), Text(f"~{DEFAULT_HOURS[name]:g} h", style="dim"), Text("")]
+            row += [Text("-", style="dim"), Text(f"~{hours:g} h", style="dim"), Text("")]
         else:
             done, total, active = _num(st.get("done")), _num(st.get("total")), _num(st.get("active_s"))
             unit = st.get("unit") if isinstance(st.get("unit"), str) else ""
@@ -256,7 +256,7 @@ def _layers_panel(status: dict, width: int, tests: dict | None = None) -> Panel:
         rows.append(t)
         if L.get("state") == "running" and isinstance(tests.get(str(k)), dict):
             rows.append(tests_line(tests[str(k)]))
-    body = Group(*rows) if rows else Text("no layers yet", style="dim")
+    body = Group(*rows) if rows else Text("no per-layer progress", style="dim")
     title = "Layers"
     if cells < FULL_CELLS and biggest > 0:
         title += f"  (1 char = {math.ceil(biggest / cells)} neurons)"
@@ -294,6 +294,7 @@ def _right_panel(status: dict, now: float, state: str = "live") -> Panel:
         parts.append(t)
     if state == "stale" and pause:
         parts.append(Text("no heartbeat: run may have stopped", style="bold red"))
+    atlas = "plan" not in status        # a status with its own plan (level 5) has no atlas scores
     scores = _dict(status.get("scores"))
     tbl = Table(box=None, padding=(0, 1), show_header=True, header_style="bold")
     for col in ("", "n", "blind", "near", "far"):
@@ -302,17 +303,19 @@ def _right_panel(status: dict, now: float, state: str = "live") -> Panel:
         s = _dict(scores.get(key))
         tbl.add_row(label, f"{_num(s.get('n')):.0f}", *(_pct(s.get(k)) for k in AC_SHARES))
     tbl.add_row("AC", "", *AC_SHARES.values(), style="dim")
-    parts.append(tbl)
+    if atlas:
+        parts.append(tbl)
     note = status.get("note")
     if isinstance(note, str) and note:
         parts.append(Text(note, style="italic"))
-    return Panel(Group(*parts), title="Max usage and scores", border_style="magenta")
+    return Panel(Group(*parts), title="Max usage and scores" if atlas else "Max usage", border_style="magenta")
 
 
 def _latest_panel(status: dict) -> Panel:
     latest = _dict(status.get("latest"))
+    what = "neuron" if "plan" not in status else "result"
     if not latest:
-        return Panel(Text("no neuron yet", style="dim"), title="Latest neuron", border_style="green")
+        return Panel(Text(f"no {what} yet", style="dim"), title=f"Latest {what}", border_style="green")
     head = Text(str(latest.get("name", "?")), style="bold")
     if latest.get("score") is not None:
         head.append(f"  [{latest['score']}]", style="bold yellow")
@@ -332,7 +335,7 @@ def _latest_panel(status: dict) -> Panel:
         w = min(abs(act) / top, 1.0) if top > 0 else 0.0
         style = Style(bgcolor=f"rgb({int(40 + 180 * w)},{int(40 + 80 * w)},40)") if w > 0 else None
         line.append(text, style=style)
-    return Panel(Group(head, line), title="Latest neuron", border_style="green")
+    return Panel(Group(head, line), title=f"Latest {what}", border_style="green")
 
 
 def process_alive(pid) -> bool | None:

@@ -25,17 +25,27 @@ def _locked(method):
     return wrapper
 
 
-def overall_fraction(stages: dict[str, dict]) -> float:
+def plan_hours(plan) -> dict[str, float]:
+    """The stages and expected hours, in order: a status file's own `plan` ([[name, hours], ...]) if valid, else
+    the atlas pipeline. Other pipelines (level 5's atlas_edit) write a plan so the viewer shows their stages."""
+    if isinstance(plan, list) and plan and all(
+            isinstance(p, (list, tuple)) and len(p) == 2 and isinstance(p[0], str)
+            and isinstance(p[1], (int, float)) and not isinstance(p[1], bool) for p in plan):
+        return {name: float(hours) for name, hours in plan}
+    return {name: DEFAULT_HOURS[name] for name in STAGES}
+
+
+def overall_fraction(stages: dict[str, dict], plan=None) -> float:
     """Progress over all stages, each weighted by its expected hours.
 
-    Expected hours are the default until a stage is MEASURE_AFTER done, then
+    Expected hours are the default (or the plan's) until a stage is MEASURE_AFTER done, then
     active_s / fraction (the stage's measured total).
     """
     total = done = 0.0
-    for name in STAGES:
+    for name, default in plan_hours(plan).items():
         st = stages.get(name) or {}
         frac = min(st.get("done", 0) / st["total"], 1.0) if st.get("total") else 0.0
-        hours = DEFAULT_HOURS[name]
+        hours = default
         if frac >= MEASURE_AFTER and st.get("active_s", 0) > 0:
             hours = st["active_s"] / 3600 / frac
         total += hours
@@ -44,7 +54,7 @@ def overall_fraction(stages: dict[str, dict]) -> float:
 
 
 class Status:
-    def __init__(self, path: Path, clock=time):
+    def __init__(self, path: Path, clock=time, plan: list | None = None):
         self.path = Path(path)
         self._clock = clock
         old = read_json(self.path)
@@ -60,6 +70,7 @@ class Status:
         self.scores_ = d.get("scores", {"primary": {}, "ac_matched": {}})
         self.latest_ = d.get("latest", {})
         self.note_ = d.get("note")
+        self.plan_ = [list(p) for p in plan] if plan is not None else d.get("plan")   # None: the atlas stages
         self.pause = None            # a restarted run is not paused
         self.call = None             # {"since": earliest start, "n": calls} while Claude calls are in flight
         self._lock = threading.RLock()
@@ -92,6 +103,7 @@ class Status:
             "pause": self.pause, "call": self.call, "pid": self.pid, "current_stage": self.current_stage,
             "stages": self.stages, "layers": self.layers, "usage": self.usage_,
             "scores": self.scores_, "latest": self.latest_, "note": self.note_,
+            **({"plan": self.plan_} if self.plan_ is not None else {}),
         })
 
     @_locked
