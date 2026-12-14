@@ -19,4 +19,12 @@ The analysis is based on these three articles and, in a later section, on a four
 
 ## What isn't in the repository
 
-The large and rebuildable experiment data is left out (see `.gitignore`): the edited weight tensors, model generations, wiring-page data, and the level-3 atlas data. The atlas data is about 1.3 GB, is still being written, and includes corpus web text. Its reports are kept. The Sparks logs are a separate clone (`qwen-weight-probe/external/`); `qwen-weight-probe/CLAUDE.md` explains how to get them and how to rebuild the edits.
+The large and rebuildable experiment data is left out (see `.gitignore`): the edited weight tensors, model generations, wiring-page data, and the level-3 atlas data. The Sparks logs are a separate clone (`qwen-weight-probe/external/`); `qwen-weight-probe/CLAUDE.md` explains how to get them and how to rebuild the edits.
+
+## Atlas data
+
+The level-3 neuron atlas (explanations, test passages and scores for all 25,088 MLP neurons in layers 14–20) is published as a release archive, not in git: [`atlas-v2-2026-12-14`](https://github.com/thec0mmrade/neural-network-research/releases/tag/atlas-v2-2026-12-14) (34 MB, `.tar.zst`). Its `DATA.md` describes the files. The corpus and the activation recordings (about 1.2 GB) are not included; the pipeline rebuilds them. The report is [`results/07_atlas.md`](qwen-weight-probe/results/07_atlas.md).
+
+## License
+
+MIT, see [`LICENSE`](LICENSE). This covers the code, the write-ups and the atlas data. It doesn't cover the third-party material they quote: the articles above, short web snippets from FineWeb / FineWeb-2 (ODC-By 1.0) in atlas explanations, and the Qwen3.5-0.8B model (Apache 2.0), which isn't included.
