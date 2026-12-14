@@ -12,7 +12,7 @@ This folder is mainly a **reading collection**, with one experiment subproject. 
   - Results are in `qwen-weight-probe/results/`; start with `FINDINGS.md`.
   - The level-3 neuron atlas (layers 14–20) ran from 2026-11-20 to 2026-12-09 and is complete. The report is `qwen-weight-probe/results/07_atlas.md`, written up as FINDINGS result 13. The data (explanations, tests, scores) is the GitHub release `atlas-v2-2026-12-14`, not in git; the repo is MIT-licensed.
   - Level-4 circuit write-ups are in `qwen-weight-probe/results/08_circuits/`: `looping.md` (the u axis and copy heads) and `closing.md` (the `</think>` decision).
-  - Level 5 (edits chosen from atlas explanations alone) ran on 2026-12-12. The report is `qwen-weight-probe/results/09_atlas_edit.md`, written up as FINDINGS result 15; plan and predictions in `results/09_atlas_edit/plan.md`.
+  - Level 5 (edits chosen from atlas explanations alone) ran on 2026-12-12, its side effects on 2026-12-14. The report is `qwen-weight-probe/results/09_atlas_edit.md`, written up as FINDINGS result 15; plan and predictions in `results/09_atlas_edit/plan.md`.
 
 The PDFs are saved articles (browser "print to PDF" exports) about neural network interpretability and weight-space editing:
 

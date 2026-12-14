@@ -81,6 +81,45 @@ Per seed (seeds 0/1/2), the main effects hold in every seed: looping base 13/7/8
   - `atlas_move_on` flip loops less than the other flips (102) but got none right and closed only 7.
 - **Did reading neurons work?** Partly. Explanations picked a coherent set: 63 of 64 reconsider neurons are about the model doubting or re-checking, and reversing them does something distinctive that no other arm does. But the operation that matches the explanation's claim (removing the neurons) did nothing, and the direction the explanations suggested was wrong. The explanations describe *when* a neuron fires. They don't say what its firing does downstream, which is the gap neuron 573 showed in result 14. The ranking rule also skipped neuron 998, the one single-neuron edit known to work (result 14), because neurons that fire only during the model's own reasoning score 0/10 on blind tests.
 
+## Side effects
+
+Run 2026-12-14 with `src/probe/side_effects.py`; the design and predictions S1–S4 were committed first (21ca045, `09_atlas_edit/plan.md`), with only base measured. Numbers are in `09_atlas_edit/side/report.json`.
+
+- **Web text:** mean per-token loss on 200 held-out FineWeb documents of 1,024 tokens, from a file the atlas corpus never read. Paired over documents.
+- **MATH, thinking off:** 200 practice problems (none in the phase-4 set or any evaluation set), the model card's default mode, greedy, 2,048-token cap, last `\boxed{}` graded with math-verify. Exact McNemar test against base.
+- **The atlas's jobs:** each arm's 64 neurons' own atlas test passages (blind maximum = text that fires the neuron, near miss, distant = unrelated), 640 of each kind per arm. The change in loss from base per passage; blind maximum vs distant by permutation.
+
+| | web loss (Δ from base) | MATH correct | hit the cap | jobs: Δ loss, blind max / near miss / distant | p (blind max vs distant) |
+|---|---|---|---|---|---|
+| base | 2.919 | 69 | 84 | | |
+| random zero | **+0.029** | 68 | 91 | +0.057 / +0.034 / +0.045 | 0.0014 |
+| random flip | **+1.377** | **0** | 200 | +1.457 / +0.989 / +1.181 | 0.0001 |
+| atlas_reconsider zero | +0.002 | 77 | 74 | +0.035 / +0.008 / +0.013 | 0.0001 |
+| atlas_reconsider flip | **+0.099** | **36** | 164 | **+0.597** / +0.194 / +0.166 | 0.0001 |
+| atlas_move_on zero | +0.001 | 82 | 79 | +0.042 / +0.006 / +0.002 | 0.0001 |
+| atlas_move_on flip | **+0.046** | **0** | 200 | **+0.769** / +0.143 / +0.051 | 0.0001 |
+| weights_u zero | +0.003 | 78 | 72 | −0.002 / −0.002 / −0.003 | 0.44 |
+| weights_u flip | **+0.174** | **34** | 126 | +0.418 / +0.331 / +0.437 | 0.38 |
+| Sparks p50c | +0.007 | 65 | 85 | | |
+
+Loss in nats per token. Bold web loss: above the plan's 0.02-nat bar. Bold MATH: p < 0.05 against base. Every web-loss change has p ≤ 0.0001 (200 paired documents detect even +0.001), so the plan judges web loss by size, not p.
+
+**Predictions:**
+
+| # | prediction | verdict |
+|---|---|---|
+| S1 | every flip raises web loss, random flip most; zeroing changes it by < 0.02 nats | **Mostly holds.** All four flips raise it, random flip by far the most (+1.38). The three chosen arms' zeroing stays under 0.003, but random zero rises 0.029, past the bar. |
+| S2 | zeroing stays within 5 points on MATH; every flip lowers it, random flip most | **Holds for flips** (random and move-on flip tie at 0). **Misses narrowly for zeroing:** move-on zero is 6.5 points *up* (82 vs 69, p = 0.053, not significant). |
+| S3 | under flip, loss rises more on each arm's own blind-maximum passages than on its distant ones; the same, smaller, under zero | **Holds for both atlas arms and random, fails for `weights_u`**, whose passages all rise alike under flip and don't move under zero. |
+| S4 | Sparks' p50c: web loss < 0.02 nats, MATH within 5 points | **Holds** (+0.007; 65 vs 69, p = 0.60). |
+
+**What it shows:**
+- **The explanations predict where an edit hurts.** For the atlas arms, flipping raised loss 3.6× (reconsider) and 15× (move on) as much on text that fires the neurons as on unrelated text, and the same pattern shows faintly under zeroing. The behaviour results above found the explanations don't say what a neuron's firing *does*; this finds they do say *where* it matters. The weights-chosen neurons (mean blind score 4.0/10) show no such pattern: their explanations don't locate their effect.
+- **Zeroing the chosen sets is nearly free; zeroing random neurons is not.** The three chosen arms cost 0.001–0.003 nats on web text and no MATH accuracy. Random zero cost 10–20 times as much web loss, matching its doubled looping in the main test. The random draw holds at least one neuron the model relies on.
+- **Small text damage can hide large behaviour damage.** `atlas_move_on` flip costs only 0.046 nats on web text, half of `atlas_reconsider` flip's, yet takes thinking-off MATH from 69 to 0: every answer loops to the cap. Web-text loss alone would rank it the mildest flip.
+- **Zeroing the chosen arms slightly reduced looping with thinking off** (72–79 cap hits vs 84) and gave 4–6.5 more correct answers each. No single arm's gain is significant.
+- **Sparks' edit is cheap outside its target:** a rank-one change costs 0.007 nats and no significant MATH accuracy, matching Cochran's thinking-off equivalence on MATH-500.
+
 ## Caveats
 
 - One random draw (seed 55). More seeds would show whether random zero's damage is typical.
@@ -88,4 +127,4 @@ Per seed (seeds 0/1/2), the main effects hold in every seed: looping base 13/7/8
 - ×−5 on 64 whole columns is a large edit. Sparks' gain was chosen for comparability, but Sparks flipped only the u component of each column.
 - Almost all answers hit the 4K cap (180–192 of 192), so "correct" here mostly measures finishing early, as in phases 4 and 14.
 - The ratings, rankings and explanations all come from Opus. A different rater might pick a different top 64.
-- The planned side-effects stage (held-out text loss, MATH sample) isn't coded yet.
+- Side effects: thinking-off MATH uses greedy decoding, which loops more than the model card's sampling (base 34.5% here vs Cochran's 43.4% on MATH-500, with 84 of 200 answers hitting the cap), and practice problems, not MATH-500. The job passages are the atlas's own Opus-written tests, measured as plain text, and cover only each neuron's dominant pole. One run per condition.
