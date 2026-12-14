@@ -1,4 +1,4 @@
-# TODO: mapping Qwen3.5-0.8B at four levels, then editing from the maps (level 5)
+# TODO: mapping Qwen3.5-0.8B at four levels, then editing from the maps (level 5) and by an agent (level 6)
 
 Each level builds on the one before. For how maps like these are usually visualized, see `VISUALIZATION_METHODS.md`. Shared conventions:
 - **Environment:** nix-shell only. Use `nix/cpu-shell.nix` for weight-only work and `shell.nix` for GPU work. Dry-run before any new nix dependency, and cap builds with `--cores 8 --max-jobs 1` if anything would compile.
@@ -199,9 +199,42 @@ Can an edit planned from neuron explanations alone, without copying Sparks' resu
 - [ ] **Follow-up: a sign-aware `weights_u` arm.** The current arm ranks by |cos| with u15 and ignores sign, so flipping it pushes some columns along +u and others along −u, and its net push along u isn't controlled. Pick columns by signed cos (or flip only their u component, as Sparks did) and rerun zero and flip.
 - **Done when** each prediction is confirmed or refuted against the random control, and the atlas-chosen arm is compared with the weights-chosen arm. Either answer counts as a result: edits planned from explanations working better than ones planned from weights is evidence for readable weight programming, and failing shows where neuron-level reading stops.
 
+## Level 6: An agent edits the weights (experiment, needs levels 1–5)
+Give Claude a goal and Qwen3.5-0.8B's weights, let it write its own edit, and score that edit on our harness. Run the same goal under different access conditions to separate what reading the weights contributes from what running the model does. This tests the "writing" half of weight-space programming under conditions we control, which Level 5, Sparks and the Khajavi replication didn't. Added 2026-12-14.
+
+**Why it is open:** Levels 1–5 tested Sparks' edit, edits planned from explanations, and Opus's edits from the outside (results 1–15). No agent has yet edited under our access rules and our scoring. Sparks and the replication gave the editor Python and forward passes at once, so the reading and running contributions are mixed. IWIBench (no Python, Gemma 3 4B) found no convincing general ability.
+
+- **Prerequisites:** the Level 5 side-effects stage (below the Level 5 checklist), so an edit that "works" can't quietly break other behavior; the model cache in place (restored 2026-12-14).
+- [ ] **Choose the goals and write the plan first.** In `results/10_agent_edit/plan.md`, committed before any agent session:
+  - **Calibration goal:** a behavior with known answers (fewer loops / more closed thinking, where u, n998, n573 and L15.attn.h7 are known levers). Tests whether the harness can see success, and whether the agent rediscovers a known lever.
+  - **Main goal:** a behavior with no published answer, so nothing can be copied. The lead candidate is `\boxed{}` answer formatting (raise or suppress it), already a candidate third behavior in Level 4. It has the advantage of being scorable even when answers hit the 4K cap.
+  - For each goal: the success metric, the minimum effect that counts, and predictions per access condition (which conditions should succeed, and roughly how well).
+- [ ] **Access conditions.** The same goal and prompt, varying only the tools:
+  1. **weights only:** read tensors and write an edit; no forward passes, no maps;
+  2. **weights + maps:** add read access to the structural map, wiring map and atlas (explanations, scores, wiring links);
+  3. **weights + forward passes:** a fixed budget of forward passes (e.g. 10 and 50, matching Sparks), with no maps;
+  4. **everything:** maps and forward passes.
+  - Fix the rules in advance: what counts as a forward pass, whether the agent may run Python on the weights (state it per condition, since that is HR's point), the size cap on an edit, and how many sessions per condition (at least 3, since one session proves little).
+- [ ] **Harness** (`src/probe/agent_edit.py`):
+  - an editing tool that reads and writes tensors through `probe.weights`, logs every read and write, and exports the final edit as a diff applied to the pinned checkpoint;
+  - a forward-pass tool with a hard budget, available only where the condition allows it;
+  - a read-only map tool for conditions 2 and 4;
+  - sessions run through the `claude` CLI on the Max login (`env -u ANTHROPIC_API_KEY -u ANTHROPIC_AUTH_TOKEN`, never `--bare`), resumable and visible in `atlas_watch` like Level 5;
+  - record refusals separately: the reasoning-extraction filter refused much of the atlas work, and a session about editing reasoning behavior may hit it too.
+- [ ] **Controls**, per goal:
+  - base model;
+  - a random edit of the same size and form as each submitted edit (same tensors and number of neurons or rank, random directions, fixed seed), several draws, since Level 5's single random draw was not neutral;
+  - for the calibration goal, the known levers (Sparks' p50c, Opus's n998/n573 edit) as reference points.
+- [ ] **Cost check first.** Run one session of condition 1 and one of condition 4 on the calibration goal and measure the allowance used. The user approves the full run from that, as with the atlas pilot.
+- [ ] **Measure.** The phase-4 setup (64 problems, 4K cap, seeds 0/1/2, 192 answers), plus the goal's own metric, plus the Level 5 side-effects check (held-out web-text loss, small MATH sample). Fisher and permutation tests against base and against the matched random edits.
+- [ ] **Read the edits.** For each submitted edit: which components it touched, how it relates to u and to the known levers (cosines, overlap), and whether the agent's stated reasoning matches what the edit actually does when tested.
+- [ ] **Deliverable:** `results/10_agent_edit.md`, a FINDINGS result, and a section in `../ANALYSIS.md` (it bears on C1, C2, C5 and C8).
+- **Done when** each goal has been run in every access condition with the planned number of sessions, every submitted edit is scored against base, its random matches and side effects, and the plan's predictions each have a verdict. Either answer is a result: if maps help without forward passes, reading carries real weight; if only forward passes help, the ability is mostly search guided by running the model.
+
 ---
 
 ## Open decisions (for the user)
 - [x] Which LLM writes and tests the level-3 explanations, and the budget for it. Decided 2026-11-18: Opus on Max, with the whole allowance (see Level 3).
 - [x] Level-3 corpus source and size. Decided 2026-11-18: 50M tokens, mixed.
 - [ ] Whether level-3 and level-4 maps should be published as artifact pages, or kept as local files only.
+- [ ] Level 6: approve the goals and the session budget after the cost check (see Level 6).
