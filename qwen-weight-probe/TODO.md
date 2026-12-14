@@ -108,7 +108,7 @@ What each neuron actually responds to, with explanations that are tested, not ju
 - **Run complete 2026-12-09:** L16 75.9%, L17 73.0%, L14 55.5%, L20 73.4%; overall 69.3% / 4.3% / 0.2% over 22,634 neurons, 61 failed. Research stage: study 43.7% vs control 70.4% blind (p = 0.0001). Written up in FINDINGS result 13. A GPU out-of-memory crash on 2026-12-02 (something else took ~10.5 GB) cost ~3 hours and no data.
 - **User decision:** the user approved pilot v2 on 2026-11-20, and the run goes layer by layer (L15 and L19 first). After L19 the user chose to continue; the run was relaunched with `--parallel 3` on 2026-11-30 (order 18, 16, 17, 14, 20).
 
-- [ ] **Scope first.** Start with layers 14–20 (around u): 7 × 3,584 = 25,088 neurons. Expand to all 24 layers only if the pipeline holds up.
+- [x] **Scope first.** Start with layers 14–20 (around u): 7 × 3,584 = 25,088 neurons. Expand to all 24 layers only if the pipeline holds up. (L14–L20 done 2026-12-09; expanding to all 24 layers is not decided.)
 - [x] **Corpus:**
   - general text (an open web-text sample), the math practice sets, and the base model's own thinking-mode generations from `results/04/`;
   - include long contexts, since short ones made long-context neurons look polysemantic in AC;
@@ -117,10 +117,10 @@ What each neuron actually responds to, with explanations that are tested, not ju
   - For each neuron, keep the top-k positive and top-k *negative* activations with context windows. AC stresses the negative side.
   - Keep activation histograms per neuron, and the SwiGLU sign regimes (gate × value signs), to catch AC's "double negative" effect.
   - Store as sharded `.npz` under `results/07_atlas/`.
-- [ ] **Explaining:**
+- [x] **Explaining:**
   - An LLM writes a short explanation per neuron from its top examples.
   - Cost check first: price one layer before committing to more. That decision, and which LLM to use, is yours.
-- [ ] **Testing each explanation** (AC's standard):
+- [x] **Testing each explanation** (AC's standard):
   - **Blind maximum:** an agent that sees only the explanation writes text meant to fire the neuron maximally.
   - **Near misses:** examples that are close but shouldn't fire it.
   - **Distant concepts:** examples of something unrelated, as the packing test.
@@ -184,17 +184,19 @@ Can an edit planned from neuron explanations alone, without copying Sparks' resu
 **Why it is open:** the atlas measures what makes a neuron fire, not what its firing does. Sparks' edit acts through one direction, u, which plain steering reproduces without any neuron labels (`results/FINDINGS.md`, results 6–7). So neuron-level explanations may or may not be the right unit for planning an edit. This experiment settles that for looping.
 
 - **Prerequisites:** L15 and L19 scored, and the atlas research stage run (edited-neuron explanations and the blind u-lens ratings).
-- **Redesigned 2026-12-09** (`results/09_atlas_edit/plan.md`, code `src/probe/atlas_edit.py`): the original rule below passes only 3 neurons. The new one rates every live L14–L20 neuron's dominant pole (about 4.4–6% of a week, `results/15_rate_cost.json`; run after the Dec 12 reset), drops the 8/10 blind bar, and runs five arms × two operations (zero, flip −5×). Next: `rate` → `select` → commit `arms.json` → `all`.
-- [ ] **Pick neurons from the explanations only.** In L15 and L19, take neurons whose dominant pole is rated "reconsider / keep deliberating" or "move on / wrap up" (reuse the research-stage blind ratings), and whose explanation scored at least 8/10, so the explanation can be trusted. Record the list and the selection rule before running anything.
-- [ ] **Write down predictions first.** For each edit: which way looping, closing `</think>` and accuracy should move, and roughly how far. Commit them to `results/09_atlas_edit/predictions.md` before the first generation.
-- [ ] **Edits.** Scale each chosen neuron's `down_proj` column: zero it, and flip it with Sparks' gain (−5×) for comparability. Arms:
+- **Redesigned 2026-12-09** (`results/09_atlas_edit/plan.md`, code `src/probe/atlas_edit.py`): the original rule below passes only 3 neurons. The new one rates every live L14–L20 neuron's dominant pole (about 4.4–6% of a week, `results/15_rate_cost.json`; run after the Dec 12 reset), drops the 8/10 blind bar, and runs five arms × two operations (zero, flip −5×). **Ran 2026-12-12:** 566 rating calls, then 4 arms × 2 operations = 24 generation runs (the `nosparks` arm was identical to `atlas_reconsider`, so it was dropped). Written up in `results/09_atlas_edit.md`, FINDINGS result 15 and `ANALYSIS.md` §4 (fcac35e). Only the side-effects stage is still open.
+- [x] **Pick neurons from the explanations only.** (Done under the redesigned rule above, not this one.) In L15 and L19, take neurons whose dominant pole is rated "reconsider / keep deliberating" or "move on / wrap up" (reuse the research-stage blind ratings), and whose explanation scored at least 8/10, so the explanation can be trusted. Record the list and the selection rule before running anything.
+- [x] **Write down predictions first.** (Committed in `results/09_atlas_edit/plan.md` instead, 2b137e3.) For each edit: which way looping, closing `</think>` and accuracy should move, and roughly how far. Commit them to `results/09_atlas_edit/predictions.md` before the first generation.
+- [x] **Edits.** Scale each chosen neuron's `down_proj` column: zero it, and flip it with Sparks' gain (−5×) for comparability. Arms:
   - atlas-chosen neurons;
   - the same, minus Sparks' 128 edited neurons, to show it isn't just rediscovering them;
   - **weights-chosen:** the same number of top u-writers from the weights alone (the level-2 lens method);
   - **random control:** the same number of random live neurons from the same layers, fixed seed.
-- [ ] **Measure.** The phase-4 test: 64 problems at a 4K cap with identical seeds, plus the three seed sets from closing stage 5. Report looping, closed thinking and correct answers, with Fisher tests against base and against random.
+- [x] **Measure.** The phase-4 test: 64 problems at a 4K cap with identical seeds, plus the three seed sets from closing stage 5. Report looping, closed thinking and correct answers, with Fisher tests against base and against random.
 - [ ] **Side effects.** Compare the edited and base models on held-out corpus web text (per-token loss) and on a small MATH sample. Use the atlas to say in advance which unrelated jobs the chosen neurons also carry, and check whether those behaviors change.
-- [ ] **Deliverable:** `results/09_atlas_edit.md`, plus a section in `results/FINDINGS.md` and in `../ANALYSIS.md` (it bears on C1 and C2).
+- [x] **Deliverable:** `results/09_atlas_edit.md`, plus a section in `results/FINDINGS.md` and in `../ANALYSIS.md` (it bears on C1 and C2).
+- [ ] **Follow-up: more random draws.** The single random arm (seed 55) was not neutral: zeroing it doubled looping (28 → 57) and flipping it broke the model. Run several more random seeds, matched to the same per-layer counts, to see whether that damage is typical or came from one disruptive neuron (the arm has the highest peak activation, 18.3). This decides how far "against random" can be trusted.
+- [ ] **Follow-up: a sign-aware `weights_u` arm.** The current arm ranks by |cos| with u15 and ignores sign, so flipping it pushes some columns along +u and others along −u, and its net push along u isn't controlled. Pick columns by signed cos (or flip only their u component, as Sparks did) and rerun zero and flip.
 - **Done when** each prediction is confirmed or refuted against the random control, and the atlas-chosen arm is compared with the weights-chosen arm. Either answer counts as a result: edits planned from explanations working better than ones planned from weights is evidence for readable weight programming, and failing shows where neuron-level reading stops.
 
 ---
