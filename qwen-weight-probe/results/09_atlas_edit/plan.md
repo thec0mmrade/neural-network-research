@@ -49,3 +49,20 @@ Rating covered all 22,631 explained neurons (`select` was fixed to check against
 ## Wait-rate test (2026-12-12, before any level-5 result was read)
 
 `report` adds `wait_per_1k` to each `p_vs_base` and `p_vs_random_<op>`: a two-sided permutation test on the pooled "Wait" rate (waits ÷ thinking tokens), answers as the unit, 10,000 shuffles with seed 7, p = (1 + hits)/(1 + 10,000). Predictions 2 and 4 use this p. Checked on the Opus-neuron runs: both edits against base p = 0.0001 (the floor), random control p = 0.81.
+
+## Side-effects stage: design and predictions (2026-12-14, before any side-effect measurement)
+
+Code: `src/probe/side_effects.py`. Outputs in `results/09_atlas_edit/side/`. Every condition is measured in its own process from the pinned checkpoint.
+
+**Conditions (10):** base; the 8 Level 5 conditions (4 arms × zero/flip, `nosparks` skipped as identical); Sparks' p50c edit as a reference for Level 6.
+
+**Measures:**
+1. **Web-text loss.** Mean per-token loss on held-out English web text: the first FineWeb documents of at least 1,024 tokens in `data/CC-MAIN-2024-10/000_00001.parquet` (a file the atlas corpus never read; same pinned revision), each cut to 1,024 tokens, 200 documents. Unit = document; test against base = paired sign-flip permutation on per-document differences (10,000, seed 7).
+2. **MATH with thinking off.** 200 problems from the practice `math_train.jsonl` (none in any evaluation set), drawn with seed 101 after excluding the 32 phase-4 MATH problems. Thinking off (the model card's default mode, where Cochran found base 43% on MATH-500), greedy, 2,048-token cap, graded by the last `\boxed{}` with math-verify. Test against base = exact McNemar on the paired problems. Hitting the cap is reported.
+3. **The atlas's own jobs.** For each Level 5 arm, the atlas test passages of its 64 neurons' dominant pole: blind-maximum (texts that fire the neuron), near-miss and distant (texts that don't). Mean per-token loss per passage, as plain text. The effect is the change from base per passage. The atlas predicts an edit should hurt text where its neurons fire, so the test is blind-maximum change vs distant change (two-sided permutation over passages, 10,000, seed 7).
+
+**Predictions:**
+- S1. Every flip raises web-text loss against base (p < 0.05); random flip raises it most, as it broke generation. Zeroing changes web-text loss by less than 0.02 nats per token in every arm.
+- S2. Thinking-off MATH: zeroing stays within 5 points of base in every arm; every flip lowers it, random flip most.
+- S3. For every arm under flip, loss rises more on its own blind-maximum passages than on its distant passages (p < 0.05). Under zero the same direction, smaller.
+- S4. Sparks' p50c changes web-text loss by less than 0.02 nats and thinking-off MATH by less than 5 points (Cochran: 45.0 vs 43.4 on MATH-500).
